@@ -29,6 +29,18 @@ export default function DashboardPage() {
 
       <ErrorText error={error} />
 
+      {/* The ?ask= part makes the tutor page send this question automatically. */}
+      <Link
+        to={`/tutor?ask=${encodeURIComponent("What should I study today?")}`}
+        className="flex items-center justify-between gap-4 rounded-2xl border border-brand-500/40 bg-brand-50 p-5 hover:border-brand-500 dark:bg-brand-700/15"
+      >
+        <div>
+          <p className="font-serif text-lg font-semibold text-brand-700 dark:text-brand-100">✨ Today's plan</p>
+          <p className="text-sm text-slate-600 dark:text-slate-300">Ask your AI tutor what to study today, based on your progress.</p>
+        </div>
+        <span className="text-brand-700 dark:text-brand-100">→</span>
+      </Link>
+
       <div className="grid gap-4 sm:grid-cols-3">
         {/* .map turns each item of the array into a piece of UI. `key` helps React track them. */}
         {tiles.map((t) => (

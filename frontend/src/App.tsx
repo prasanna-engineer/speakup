@@ -15,6 +15,7 @@ import CheckerPage from "./pages/CheckerPage";
 import SpeakingPage from "./pages/SpeakingPage";
 import ReadAloudPage from "./pages/ReadAloudPage";
 import ConversationPage from "./pages/ConversationPage";
+import TutorPage from "./pages/TutorPage";
 
 // Shows the page only when logged in; otherwise sends you to /login.
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -46,6 +47,7 @@ function NavBar() {
         <NavLink to="/quiz" className={link}>Quiz</NavLink>
         <NavLink to="/grammar" className={link}>Grammar</NavLink>
         <NavLink to="/speaking" className={link}>Speaking</NavLink>
+        <NavLink to="/tutor" className={link}>Tutor</NavLink>
         <button onClick={logout} className="ml-auto text-sm text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">
           Log out
         </button>
@@ -74,6 +76,7 @@ export default function App() {
           <Route path="/speaking" element={<RequireAuth><SpeakingPage /></RequireAuth>} />
           <Route path="/speaking/read" element={<RequireAuth><ReadAloudPage /></RequireAuth>} />
           <Route path="/speaking/chat/:id" element={<RequireAuth><ConversationPage /></RequireAuth>} />
+          <Route path="/tutor" element={<RequireAuth><TutorPage /></RequireAuth>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

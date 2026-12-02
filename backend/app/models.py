@@ -14,6 +14,7 @@ Tables:
   read_aloud_*       — sentences to read aloud, and each attempt's score
   scenarios          — role-play situations for the AI conversation partner
   conversations, conversation_messages — each chat and its messages
+  tutor_conversations, tutor_messages — chats with the AI tutor agent
 """
 
 from datetime import date, datetime, timezone
@@ -208,3 +209,42 @@ class ConversationMessage(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
 
     conversation: Mapped[Conversation] = relationship(back_populates="messages")
+
+
+# ---------------------------------------------------------------------------
+# AI Tutor agent (Phase 4.5)
+# ---------------------------------------------------------------------------
+
+class TutorConversation(Base):
+    """
+    One chat with the AI tutor.
+
+    api_messages stores the conversation EXACTLY as the Claude API saw it,
+    including tool calls, tool results and the model's (hidden) thinking blocks.
+    We only ever ADD to it, never edit it: the API checks that earlier turns
+    haven't changed. (See ai.py → run_tutor.)
+    """
+    __tablename__ = "tutor_conversations"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+    api_messages: Mapped[list] = mapped_column(JSON, default=list)
+
+    # The simple version we show on screen: just the words, plus which tools were used.
+    messages: Mapped[list["TutorMessage"]] = relationship(
+        back_populates="conversation", cascade="all, delete-orphan", order_by="TutorMessage.id"
+    )
+
+
+class TutorMessage(Base):
+    __tablename__ = "tutor_messages"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    conversation_id: Mapped[int] = mapped_column(ForeignKey("tutor_conversations.id", ondelete="CASCADE"), index=True)
+    role: Mapped[str] = mapped_column(String(20))  # "user" or "assistant"
+    content: Mapped[str] = mapped_column(Text)
+    tools_used: Mapped[list] = mapped_column(JSON, default=list)  # e.g. ["get_my_progress", "add_words_to_deck"]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+    conversation: Mapped[TutorConversation] = relationship(back_populates="messages")

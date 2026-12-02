@@ -258,3 +258,19 @@ class ConversationOut(BaseModel):
     finished: bool
     turns_left: int  # How many more messages the learner can send
     feedback: ConversationFeedback | None = None
+
+
+# ---------- AI Tutor agent ----------
+
+class TutorMessageOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    role: str              # "user" or "assistant"
+    content: str           # Markdown text
+    tools_used: list[str]  # Which tools the tutor used for this answer
+
+
+class TutorConversationOut(BaseModel):
+    id: int | None        # None = no conversation yet
+    messages: list[TutorMessageOut]
+    messages_left: int

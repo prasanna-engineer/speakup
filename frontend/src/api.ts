@@ -170,3 +170,14 @@ export const speakingApi = {
     request<Conversation>(`/speaking/conversations/${id}/messages`, { method: "POST", body: { content } }),
   finish: (id: number) => request<Conversation>(`/speaking/conversations/${id}/finish`, { method: "POST" }),
 };
+
+// ---------- AI Tutor agent ----------
+
+export type TutorMessage = { role: "user" | "assistant"; content: string; tools_used: string[] };
+export type TutorConversation = { id: number | null; messages: TutorMessage[]; messages_left: number };
+
+export const tutorApi = {
+  conversation: () => request<TutorConversation>("/tutor/conversation"),
+  send: (content: string) => request<TutorConversation>("/tutor/messages", { method: "POST", body: { content } }),
+  newChat: () => request<TutorConversation>("/tutor/new", { method: "POST" }),
+};

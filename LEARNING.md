@@ -43,7 +43,8 @@ speakup/
 │   │   ├── deps.py         "Who is logged in?" helper
 │   │   ├── srs.py          Spaced-repetition maths
 │   │   ├── pronunciation.py  Scores a read-aloud attempt word by word
-│   │   ├── ai.py           Everything that talks to Claude
+│   │   ├── ai.py           Everything that talks to Claude (incl. the tutor's agent loop)
+│   │   ├── tutor_tools.py  The tools the AI tutor is allowed to use
 │   │   ├── rate_limit.py   Limits how often each user can call the AI
 │   │   ├── seed.py         Loads all starter content
 │   │   ├── seed_data/      words, grammar lessons, read-aloud sentences, scenarios (JSON)
@@ -51,7 +52,8 @@ speakup/
 │   │       ├── auth.py        /register, /login, /me
 │   │       ├── vocabulary.py  topics, words, review, quiz, stats
 │   │       ├── grammar.py     lessons, exercise answers, AI check
-│   │       └── speaking.py    read-aloud scoring, AI conversations
+│   │       ├── speaking.py    read-aloud scoring, AI conversations
+│   │       └── tutor.py       chat with the AI tutor agent
 │   └── tests/              Automatic checks (pytest)
 └── frontend/               ← React
     ├── index.html          The one HTML page
@@ -87,6 +89,8 @@ speakup/
 14. `pronunciation.py` + `tests/test_pronunciation.py`: comparing two lists of words with `difflib`.
 15. `routers/speaking.py`: notice `_get_own_conversation`, which stops users reading each other's chats.
 16. The conversation part of `ai.py`: multi-turn chat history and a system prompt that sets a role (section 9).
+17. `tutor_tools.py`, then `run_tutor` in `ai.py`, then `routers/tutor.py`: how an AI agent works (section 10).
+18. `tests/test_tutor.py`: testing an agent with a scripted fake Claude.
 
 ### Frontend (React)
 1. `index.html` → `main.tsx`: how React starts.
@@ -103,6 +107,8 @@ speakup/
 12. `hooks/useSpeechRecognition.ts`: your first custom hook, plus `useRef` (a value that survives re-draws without causing one).
 13. `components/SpeakOrType.tsx`: one component reused by two pages, configured with props.
 14. `pages/ReadAloudPage.tsx` and `pages/ConversationPage.tsx`: putting it together; `setQueryData` updates the cache directly from a server reply.
+15. `components/Markdown.tsx`: safely showing text from an AI (no `innerHTML`, only links to our own pages).
+16. `pages/TutorPage.tsx`: reading `?ask=` from the URL with `useSearchParams`.
 
 ---
 
@@ -225,6 +231,38 @@ This measures "would a listener understand this word?". It is not a sound-by-sou
 8. Add your own scenario (for example "Returning something to a shop") to `scenarios.json`, then run `python -m app.seed`.
 9. In `pronunciation.py`, accept "to day" as "today": join the heard words with no spaces and compare again. Write a test first!
 10. Show your best read-aloud score next to each sentence in a list, using `best_score` from `GET /speaking/sentences`.
+
+---
+
+## 10. How the AI tutor agent works
+
+**Chatbot vs agent.** The conversation partner (section 9) only talks. The tutor is an **agent**: it can *choose actions*, like checking your progress or adding words to your deck. Claude can't touch our database, so we give it **tools**: a name, a description, and the inputs each one takes (`TOOL_DEFINITIONS` in `tutor_tools.py`).
+
+**The agent loop** (`run_tutor` in `ai.py`):
+
+```
+You: "What should I study today?"
+  → Claude:  "I want to use get_my_progress"         (stop_reason = "tool_use")
+  → Our code runs get_my_progress() for YOU → sends the result back
+  → Claude:  "I want to use list_grammar_lessons"
+  → Our code runs it → sends the result back
+  → Claude:  "Here's your plan: ..."                 (stop_reason = "end_turn") → shown to you
+```
+
+**Safety, step by step:**
+- **Whose data?** The tools receive `user` from our login code, never from Claude. Claude *cannot* ask for another user's data.
+- **Checking Claude's inputs:** `"strict": True` makes the API guarantee the input shape, and our functions still check values (e.g. at most 10 words). Bad inputs go back to Claude as an error, so it can fix them.
+- **Only one tool changes anything** (`add_words_to_deck`), and the prompt says to use it only when you ask.
+- **No endless loops:** after 6 tool steps, tools are switched off (`tool_choice: none`), so Claude must answer.
+- **Cost limits:** 30 tutor messages per user per hour, 20 per chat.
+
+**Append-only history.** Before answering, Claude *thinks*, and those (hidden) thinking blocks are signed together with the conversation they came from. So we store the conversation **exactly as the API returned it** (`api_messages`) and only ever add to it. We never edit earlier messages and never change the system prompt or tool list. That's also why your name and level go in the first *message* instead of the system prompt.
+
+**Testing an agent without paying for AI.** `tests/test_tutor.py` swaps one function (`ai._send`) for a script: "first ask for tool X, then tool Y, then answer". Everything else is real: the loop, the tools, the database and the API.
+
+### More exercises
+11. Add a tool `get_due_words` that lists the words due for review today. Add it to `TOOL_DEFINITIONS` and `TOOLS`, then write a test.
+12. Make the tutor's "🛠 used tools" line clickable, to show the tool results. (Hint: the results are already in `api_messages`.)
 
 ---
 

@@ -16,6 +16,7 @@ from app.main import app
 from app.models import GrammarExercise, GrammarLesson, ReadAloudSentence, Scenario, Word
 from app.routers.grammar import check_limiter
 from app.routers.speaking import chat_limiter
+from app.routers.tutor import tutor_limiter
 
 # StaticPool keeps one shared connection so the in-memory database survives between calls.
 engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
@@ -64,6 +65,7 @@ def client():
     _add_sample_data()
     check_limiter.reset()
     chat_limiter.reset()
+    tutor_limiter.reset()
     app.dependency_overrides[get_db] = override_get_db  # Swap the real DB for the test DB
     yield TestClient(app)
     app.dependency_overrides.clear()

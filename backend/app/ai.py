@@ -12,6 +12,7 @@ The rest of the app only calls the public functions below:
   check_sentence()         grammar checker (Phase 3)
   reply_in_role()          the conversation partner's next message (Phase 4)
   conversation_feedback()  feedback when a conversation ends (Phase 4)
+  run_tutor()              one turn of the AI tutor agent, with tools
 It never needs to know which provider is used.
 
 STRUCTURED OUTPUT
@@ -231,3 +232,115 @@ def conversation_feedback(scenario, history: list[tuple[str, str]], level: str) 
     for field in ("grammar_score", "vocabulary_score", "fluency_score"):
         setattr(feedback, field, min(5, max(1, getattr(feedback, field))))
     return feedback
+
+
+# ---------------------------------------------------------------------------
+# AI Tutor agent
+# ---------------------------------------------------------------------------
+#
+# THE AGENT LOOP
+#   1. Send Claude the conversation + the list of tools it may use.
+#   2. If Claude answers with text → done.
+#      If Claude asks to use tools (stop_reason "tool_use") → we run them,
+#      add the results to the conversation, and go back to step 1.
+#   3. Stop after MAX_TUTOR_STEPS rounds, so a confused agent can't loop forever.
+#
+# APPEND-ONLY HISTORY
+#   Claude "thinks" before answering, and its thinking blocks are signed with
+#   the conversation they came from. If we edit or rebuild earlier messages,
+#   the API rejects them. So we save every message exactly as the API returned
+#   it and only ever ADD new messages. The system prompt and tool list never
+#   change, for the same reason (personal details go in a message instead).
+
+MAX_TUTOR_STEPS = 6
+
+TUTOR_PROMPT = """You are SpeakUp Tutor, a warm and practical English tutor inside the SpeakUp learning app.
+
+You can use tools to look at the learner's progress and to act on their behalf in the app. Use them instead of guessing: before recommending what to study, check their progress.
+
+The app's pages, which you can link to with Markdown links like [Present simple](/grammar/present-simple):
+- /review: spaced-repetition flashcards for words in their deck
+- /vocabulary: browse words by topic
+- /quiz: vocabulary quiz
+- /grammar and /grammar/<lesson>: grammar lessons with exercises
+- /grammar/check: AI sentence checker
+- /speaking/read: read-aloud practice
+- /speaking: AI role-play conversations
+Only link to these paths, using links the tools give you for specific lessons.
+
+How to answer:
+- Match the learner's level. For A1–A2, use short, simple sentences.
+- Be concise: a few short sentences, or a short list of 2–4 steps for a study plan.
+- When you explain grammar or a word, give one clear example.
+- Only add words to the learner's deck when they ask for it or agree to it, then say which words you added.
+- If the learner asks about something unrelated to learning English, answer briefly and kindly steer back to English practice.
+- Use simple Markdown only: **bold**, bullet lists with "- ", and links."""
+
+
+def _blocks_to_dicts(content) -> list[dict]:
+    """Turn the SDK's content block objects into plain dicts we can store as JSON and send back unchanged."""
+    return [block.model_dump(mode="json", exclude_none=True) for block in content]
+
+
+def run_tutor(api_messages: list[dict], user_text: str, run_tool) -> tuple[list[dict], str, list[str]]:
+    """
+    Run one turn of the tutor agent.
+
+    api_messages  the conversation so far, exactly as stored (never edited)
+    user_text     the learner's new message
+    run_tool      a function (name, input) -> (result_text, is_error) that runs a tool
+                  for the logged-in user. ai.py never touches the database itself.
+
+    Returns (new messages to APPEND to the history, the tutor's reply text, tool names used).
+    If anything fails, an AIError is raised and nothing should be saved.
+    """
+    # Imported here so ai.py doesn't depend on the database code at import time.
+    from app.tutor_tools import TOOL_DEFINITIONS
+
+    new_messages: list[dict] = [{"role": "user", "content": user_text}]
+    tools_used: list[str] = []
+
+    for step in range(MAX_TUTOR_STEPS + 1):
+        last_step = step == MAX_TUTOR_STEPS
+        response = _send(
+            dict(
+                max_tokens=16000,
+                system=TUTOR_PROMPT,
+                tools=TOOL_DEFINITIONS,
+                # On the last step, tools are switched off so the tutor must answer with what it has.
+                tool_choice={"type": "none"} if last_step else {"type": "auto"},
+                messages=api_messages + new_messages,
+                output_config={"effort": "medium"},
+            ),
+            structured=False,
+        )
+        # Save Claude's whole answer (text, tool calls AND thinking blocks), unchanged.
+        new_messages.append({"role": "assistant", "content": _blocks_to_dicts(response.content)})
+
+        if response.stop_reason == "tool_use":
+            # Run every tool Claude asked for, and send ALL the results back in ONE user message.
+            results = []
+            for block in response.content:
+                if block.type == "tool_use":
+                    tools_used.append(block.name)
+                    output, is_error = run_tool(block.name, block.input)
+                    results.append({
+                        "type": "tool_result",
+                        "tool_use_id": block.id,  # Tells Claude which request this result answers
+                        "content": output,
+                        "is_error": is_error,
+                    })
+            new_messages.append({"role": "user", "content": results})
+            continue  # Back to the top: let Claude read the results
+
+        if response.stop_reason == "max_tokens":
+            raise AIError("The tutor's answer was too long. Please ask a smaller question.")
+
+        # stop_reason "end_turn": the tutor has finished. Collect its words.
+        text = "".join(block.text for block in response.content if block.type == "text").strip()
+        if not text:
+            raise AIError("The tutor didn't reply. Please try again.")
+        return new_messages, text, tools_used
+
+    # We only get here if Claude kept asking for tools even when they were switched off.
+    raise AIError("The tutor got stuck. Please try asking in a different way.")
