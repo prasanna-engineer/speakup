@@ -123,3 +123,50 @@ export const grammarApi = {
     request<AnswerResult>(`/grammar/exercises/${exerciseId}/answer`, { method: "POST", body: { answer } }),
   check: (sentence: string) => request<SentenceCheck>("/grammar/check", { method: "POST", body: { sentence } }),
 };
+
+// ---------- Speaking (Phase 4) ----------
+
+export type ReadAloudSentence = { id: number; text: string; level: string; focus: string; best_score: number | null };
+export type WordResult = { word: string; status: "correct" | "wrong" | "missed"; heard: string | null };
+export type ReadAloudResult = { score: number; words: WordResult[]; best_score: number };
+export type Scenario = {
+  slug: string;
+  title: string;
+  description: string;
+  level: string;
+  ai_role: string;
+  user_role: string;
+  goal: string;
+};
+export type ChatMessage = { role: "user" | "assistant"; content: string };
+export type ConversationFeedback = {
+  summary: string;
+  goal_achieved: boolean;
+  strengths: string[];
+  corrections: { original: string; better: string; explanation: string }[];
+  useful_phrases: string[];
+  grammar_score: number;
+  vocabulary_score: number;
+  fluency_score: number;
+};
+export type Conversation = {
+  id: number;
+  scenario: Scenario;
+  messages: ChatMessage[];
+  finished: boolean;
+  turns_left: number;
+  feedback: ConversationFeedback | null;
+};
+
+export const speakingApi = {
+  sentences: () => request<ReadAloudSentence[]>("/speaking/sentences"),
+  attempt: (sentenceId: number, transcript: string) =>
+    request<ReadAloudResult>(`/speaking/sentences/${sentenceId}/attempt`, { method: "POST", body: { transcript } }),
+  scenarios: () => request<Scenario[]>("/speaking/scenarios"),
+  start: (scenario_slug: string) =>
+    request<Conversation>("/speaking/conversations", { method: "POST", body: { scenario_slug } }),
+  conversation: (id: number) => request<Conversation>(`/speaking/conversations/${id}`),
+  send: (id: number, content: string) =>
+    request<Conversation>(`/speaking/conversations/${id}/messages`, { method: "POST", body: { content } }),
+  finish: (id: number) => request<Conversation>(`/speaking/conversations/${id}/finish`, { method: "POST" }),
+};

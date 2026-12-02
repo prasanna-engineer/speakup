@@ -176,3 +176,85 @@ class SentenceCheck(BaseModel):
     corrected_sentence: str
     mistakes: list[Mistake]
     tip: str  # One friendly tip to help the learner improve
+
+
+# ---------- Speaking (Phase 4) ----------
+
+class ReadAloudSentenceOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    text: str
+    level: str
+    focus: str
+    best_score: int | None = None  # Your best score so far (None = never tried)
+
+
+class ReadAloudIn(BaseModel):
+    transcript: str = Field(min_length=1, max_length=500)  # What the browser heard you say
+
+
+class WordResult(BaseModel):
+    word: str
+    status: str  # "correct", "wrong" or "missed"
+    heard: str | None = None
+
+
+class ReadAloudResult(BaseModel):
+    score: int
+    words: list[WordResult]
+    best_score: int
+
+
+class ScenarioOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    slug: str
+    title: str
+    description: str
+    level: str
+    ai_role: str
+    user_role: str
+    goal: str
+
+
+class ChatMessageOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    role: str  # "user" or "assistant"
+    content: str
+
+
+class StartConversationIn(BaseModel):
+    scenario_slug: str
+
+
+class MessageIn(BaseModel):
+    content: str = Field(min_length=1, max_length=500)
+
+
+class Correction(BaseModel):
+    original: str     # What the learner said
+    better: str       # A more correct or natural way to say it
+    explanation: str  # Why, in simple English
+
+
+class ConversationFeedback(BaseModel):
+    """What the AI must return when a conversation finishes (structured output)."""
+    summary: str                 # 2–3 encouraging sentences about how it went
+    goal_achieved: bool          # Did the learner do what the scenario asked?
+    strengths: list[str]         # Things the learner did well
+    corrections: list[Correction]
+    useful_phrases: list[str]    # Natural phrases they could use next time
+    grammar_score: int           # 1–5
+    vocabulary_score: int        # 1–5
+    fluency_score: int           # 1–5
+
+
+class ConversationOut(BaseModel):
+    id: int
+    scenario: ScenarioOut
+    messages: list[ChatMessageOut]
+    finished: bool
+    turns_left: int  # How many more messages the learner can send
+    feedback: ConversationFeedback | None = None

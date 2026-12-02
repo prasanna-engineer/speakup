@@ -13,8 +13,9 @@ from sqlalchemy.pool import StaticPool
 
 from app.database import Base, get_db
 from app.main import app
-from app.models import GrammarExercise, GrammarLesson, Word
+from app.models import GrammarExercise, GrammarLesson, ReadAloudSentence, Scenario, Word
 from app.routers.grammar import check_limiter
+from app.routers.speaking import chat_limiter
 
 # StaticPool keeps one shared connection so the in-memory database survives between calls.
 engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
@@ -46,6 +47,12 @@ def _add_sample_data():
             GrammarExercise(position=1, kind="fill", prompt="She ___ (not / see) it.", options=[], answer="didn't see|did not see", explanation="didn't + base verb."),
         ]
         db.add(lesson)
+        db.add(ReadAloudSentence(text="I think this is the third time.", level="A2", focus="th"))
+        db.add(Scenario(
+            slug="cafe-order", title="Ordering at a café", description="Order a drink.", level="A1",
+            ai_role="a waiter", user_role="a customer", goal="Order a coffee.",
+            opening_line="Hi! What can I get you?", position=1,
+        ))
         db.commit()
 
 
@@ -56,6 +63,7 @@ def client():
     Base.metadata.create_all(engine)
     _add_sample_data()
     check_limiter.reset()
+    chat_limiter.reset()
     app.dependency_overrides[get_db] = override_get_db  # Swap the real DB for the test DB
     yield TestClient(app)
     app.dependency_overrides.clear()

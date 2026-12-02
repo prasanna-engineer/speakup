@@ -1,22 +1,25 @@
-// SpeakButton.tsx — Reads a word aloud using the browser's built-in voice.
+// SpeakButton.tsx — Reads text aloud using the browser's built-in voice.
 // (Free, no backend needed. Later we can switch to AWS Polly for better voices.)
 
-export default function SpeakButton({ text }: { text: string }) {
-  function speak() {
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = "en-US";
-    utterance.rate = 0.9; // A little slower than normal, easier for learners
-    speechSynthesis.cancel(); // Stop anything already speaking
-    speechSynthesis.speak(utterance);
-  }
+// `export` so other files (like the conversation page) can speak text without a button.
+export function speak(text: string) {
+  if (!("speechSynthesis" in window)) return; // Very old browsers: just stay silent
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "en-US";
+  utterance.rate = 0.9; // A little slower than normal, easier for learners
+  speechSynthesis.cancel(); // Stop anything already speaking
+  speechSynthesis.speak(utterance);
+}
 
+// `className` lets a page change the spacing, e.g. a smaller button inside a chat bubble.
+export default function SpeakButton({ text, className = "p-2" }: { text: string; className?: string }) {
   return (
     <button
       type="button"
-      onClick={speak}
+      onClick={() => speak(text)}
       aria-label={`Listen to ${text}`}
       title="Listen"
-      className="rounded-full p-2 text-brand-600 hover:bg-brand-50 dark:hover:bg-slate-800"
+      className={`rounded-full text-brand-600 hover:bg-brand-50 dark:hover:bg-slate-800 ${className}`}
     >
       🔊
     </button>

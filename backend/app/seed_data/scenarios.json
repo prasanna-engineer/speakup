@@ -1,0 +1,68 @@
+[
+  {
+    "slug": "cafe-order",
+    "title": "Ordering at a café",
+    "description": "Order a drink and something to eat, ask about the menu, and pay.",
+    "level": "A1",
+    "ai_role": "a friendly waiter at a busy café",
+    "user_role": "a customer",
+    "goal": "Order a drink and a snack, ask one question about the menu, and ask for the bill.",
+    "opening_line": "Hi there, welcome! Take a seat anywhere you like. What can I get for you today?",
+    "position": 1
+  },
+  {
+    "slug": "asking-directions",
+    "title": "Asking for directions",
+    "description": "You're lost in a new city. Ask a local how to get somewhere.",
+    "level": "A1",
+    "ai_role": "a helpful local person on the street",
+    "user_role": "a tourist who is lost",
+    "goal": "Find out how to get to the train station and how long it takes to walk there.",
+    "opening_line": "Hello! You look a bit lost. Can I help you find something?",
+    "position": 2
+  },
+  {
+    "slug": "hotel-check-in",
+    "title": "Checking in at a hotel",
+    "description": "Check in, ask about breakfast and Wi-Fi, and sort out a small problem.",
+    "level": "A2",
+    "ai_role": "a receptionist at a city hotel",
+    "user_role": "a guest arriving at the hotel",
+    "goal": "Check in, ask what time breakfast is, and ask for a quiet room away from the street.",
+    "opening_line": "Good evening and welcome to the Riverside Hotel. Do you have a reservation with us?",
+    "position": 3
+  },
+  {
+    "slug": "small-talk-colleague",
+    "title": "Small talk with a colleague",
+    "description": "Chat with a new colleague in the office kitchen.",
+    "level": "A2",
+    "ai_role": "a friendly colleague who joined the company last month",
+    "user_role": "an employee making coffee in the office kitchen",
+    "goal": "Keep a relaxed conversation going for a few minutes: ask questions and share something about yourself.",
+    "opening_line": "Oh hi! I don't think we've really met yet. I'm Sam, I started in marketing last month. How long have you been here?",
+    "position": 4
+  },
+  {
+    "slug": "doctor-appointment",
+    "title": "At the doctor's",
+    "description": "Explain how you feel and understand the doctor's advice.",
+    "level": "B1",
+    "ai_role": "a calm, kind family doctor",
+    "user_role": "a patient who has felt unwell for a few days",
+    "goal": "Describe your symptoms clearly, say how long you've had them, and ask what you should do.",
+    "opening_line": "Hello, please have a seat. So, what brings you in today?",
+    "position": 5
+  },
+  {
+    "slug": "job-interview",
+    "title": "Job interview",
+    "description": "Answer common interview questions for a job you'd like.",
+    "level": "B1",
+    "ai_role": "a professional but friendly hiring manager",
+    "user_role": "a candidate applying for a job of their choice",
+    "goal": "Introduce yourself, talk about your experience and strengths, and ask the interviewer one question at the end.",
+    "opening_line": "Thanks for coming in today. To start, could you tell me a little about yourself and why you applied for this position?",
+    "position": 6
+  }
+]

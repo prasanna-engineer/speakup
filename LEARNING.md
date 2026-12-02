@@ -42,14 +42,16 @@ speakup/
 │   │   ├── security.py     Password hashing + login tokens
 │   │   ├── deps.py         "Who is logged in?" helper
 │   │   ├── srs.py          Spaced-repetition maths
-│   │   ├── ai.py           Talks to Claude to check sentences
-│   │   ├── rate_limit.py   Max 20 AI checks per user per hour
-│   │   ├── seed.py         Loads starter words and grammar lessons
-│   │   ├── seed_data/      words.json, grammar_lessons.json
+│   │   ├── pronunciation.py  Scores a read-aloud attempt word by word
+│   │   ├── ai.py           Everything that talks to Claude
+│   │   ├── rate_limit.py   Limits how often each user can call the AI
+│   │   ├── seed.py         Loads all starter content
+│   │   ├── seed_data/      words, grammar lessons, read-aloud sentences, scenarios (JSON)
 │   │   └── routers/
 │   │       ├── auth.py        /register, /login, /me
 │   │       ├── vocabulary.py  topics, words, review, quiz, stats
-│   │       └── grammar.py     lessons, exercise answers, AI check
+│   │       ├── grammar.py     lessons, exercise answers, AI check
+│   │       └── speaking.py    read-aloud scoring, AI conversations
 │   └── tests/              Automatic checks (pytest)
 └── frontend/               ← React
     ├── index.html          The one HTML page
@@ -59,7 +61,8 @@ speakup/
         ├── App.tsx         Top menu + which page for which URL
         ├── api.ts          All calls to the backend
         ├── auth.tsx        Remembers who is logged in
-        ├── components/     Reusable pieces (Button, Card, SpeakButton)
+        ├── hooks/          Custom hooks (useSpeechRecognition: voice → text)
+        ├── components/     Reusable pieces (Button, Card, SpeakButton, SpeakOrType)
         └── pages/          One file per screen
 ```
 
@@ -81,6 +84,9 @@ speakup/
 11. `routers/grammar.py`: notice how `ExerciseOut` hides the answer from the browser.
 12. `ai.py` and `rate_limit.py`: calling an AI service safely (section 8).
 13. `tests/conftest.py`, then `tests/test_grammar.py`: how tests swap the real AI for a fake one.
+14. `pronunciation.py` + `tests/test_pronunciation.py`: comparing two lists of words with `difflib`.
+15. `routers/speaking.py`: notice `_get_own_conversation`, which stops users reading each other's chats.
+16. The conversation part of `ai.py`: multi-turn chat history and a system prompt that sets a role (section 9).
 
 ### Frontend (React)
 1. `index.html` → `main.tsx`: how React starts.
@@ -94,6 +100,9 @@ speakup/
 9. `pages/ReviewPage.tsx` and `pages/QuizPage.tsx`: step-by-step UI with state.
 10. `pages/GrammarPage.tsx` → `pages/LessonPage.tsx`: URL parameters (`useParams`) and a small component (`ExerciseCard`) that keeps its own state.
 11. `pages/CheckerPage.tsx`: showing an AI result.
+12. `hooks/useSpeechRecognition.ts`: your first custom hook, plus `useRef` (a value that survives re-draws without causing one).
+13. `components/SpeakOrType.tsx`: one component reused by two pages, configured with props.
+14. `pages/ReadAloudPage.tsx` and `pages/ConversationPage.tsx`: putting it together; `setQueryData` updates the cache directly from a server reply.
 
 ---
 
@@ -190,6 +199,32 @@ Start easy and work down. Each one touches the whole stack.
 5. If anything fails (wrong key, AI busy, no internet), `ai.py` raises `AIError` with a friendly message, and the router returns **502** with it.
 
 **Why the AI part lives in its own file:** the rest of the app only knows `is_configured()` and `check_sentence()`. Switching from an Anthropic API key to AWS Bedrock is one line in `.env`, and the tests can replace the AI with a fake (`monkeypatch`) so they never cost money.
+
+---
+
+## 9. How speaking practice works
+
+### Read aloud
+1. `useSpeechRecognition.ts` uses the **browser's own** speech recogniser. Your voice never reaches our server; only the text does.
+2. When you stop talking, `SpeakOrType` sends the text to `POST /speaking/sentences/{id}/attempt`.
+3. `pronunciation.py` lines up the sentence's words with the words heard (`difflib.SequenceMatcher`) and marks each one **correct**, **wrong** (with what was heard), or **missed**.
+4. Score = correct ÷ total × 100. Extra words like "um" don't lower it.
+
+This measures "would a listener understand this word?". It is not a sound-by-sound analysis, and recognisers sometimes mishear perfectly good speech. Treat it as a practice guide, not an exam.
+
+### Conversation partner
+1. Starting a scenario creates a `Conversation` with the scenario's **opening line**, so no AI call is needed yet.
+2. Each message you send goes to `ai.reply_in_role()` with the **whole conversation so far**. The AI has no memory between calls, so we resend the history every time.
+3. The **system prompt** gives the AI its role ("a waiter at a busy café"), your level, and rules (short replies, don't correct mistakes mid-chat).
+4. Both messages are saved only **after** the AI replies. If the AI fails, nothing is saved and you can just send again.
+5. **Finish** sends the whole script to `ai.conversation_feedback()`, which returns structured JSON (`ConversationFeedback`). It's saved, so reopening the page shows the same feedback without another AI call.
+
+**Limits** keep costs safe: up to 15 replies per conversation, and 60 AI calls per user per hour.
+
+### More exercises
+8. Add your own scenario (for example "Returning something to a shop") to `scenarios.json`, then run `python -m app.seed`.
+9. In `pronunciation.py`, accept "to day" as "today": join the heard words with no spaces and compare again. Write a test first!
+10. Show your best read-aloud score next to each sentence in a list, using `best_score` from `GET /speaking/sentences`.
 
 ---
 

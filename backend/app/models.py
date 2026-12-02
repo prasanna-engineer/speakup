@@ -11,6 +11,9 @@ Tables:
   grammar_lessons    — grammar topics with explanations (same for everyone)
   grammar_exercises  — practice questions that belong to a lesson
   exercise_attempts  — every answer a user submits (so we can show progress)
+  read_aloud_*       — sentences to read aloud, and each attempt's score
+  scenarios          — role-play situations for the AI conversation partner
+  conversations, conversation_messages — each chat and its messages
 """
 
 from datetime import date, datetime, timezone
@@ -136,3 +139,72 @@ class ExerciseAttempt(Base):
     given_answer: Mapped[str] = mapped_column(String(200))
     is_correct: Mapped[bool] = mapped_column(Boolean)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
+# ---------------------------------------------------------------------------
+# Speaking (Phase 4)
+# ---------------------------------------------------------------------------
+
+class ReadAloudSentence(Base):
+    """A sentence for read-aloud practice (same for everyone)."""
+    __tablename__ = "read_aloud_sentences"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    text: Mapped[str] = mapped_column(Text, unique=True)
+    level: Mapped[str] = mapped_column(String(2), index=True)
+    focus: Mapped[str] = mapped_column(String(200), default="")  # What to pay attention to, e.g. "the 'th' sound"
+
+
+class ReadAloudAttempt(Base):
+    __tablename__ = "read_aloud_attempts"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    sentence_id: Mapped[int] = mapped_column(ForeignKey("read_aloud_sentences.id", ondelete="CASCADE"), index=True)
+    transcript: Mapped[str] = mapped_column(Text)  # What the speech recogniser heard
+    score: Mapped[int] = mapped_column(Integer)    # 0–100
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
+class Scenario(Base):
+    """A role-play situation for the AI conversation partner."""
+    __tablename__ = "scenarios"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    slug: Mapped[str] = mapped_column(String(100), unique=True, index=True)
+    title: Mapped[str] = mapped_column(String(200))
+    description: Mapped[str] = mapped_column(Text)
+    level: Mapped[str] = mapped_column(String(2))
+    ai_role: Mapped[str] = mapped_column(String(200))    # Who the AI plays, e.g. "a waiter at a busy café"
+    user_role: Mapped[str] = mapped_column(String(200))  # Who the learner plays
+    goal: Mapped[str] = mapped_column(Text)              # What the learner should try to do
+    opening_line: Mapped[str] = mapped_column(Text)      # The AI's first message (no AI call needed)
+    position: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class Conversation(Base):
+    __tablename__ = "conversations"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    scenario_id: Mapped[int] = mapped_column(ForeignKey("scenarios.id", ondelete="CASCADE"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    feedback: Mapped[dict | None] = mapped_column(JSON, nullable=True)  # Filled in when the learner finishes
+
+    scenario: Mapped[Scenario] = relationship()
+    messages: Mapped[list["ConversationMessage"]] = relationship(
+        back_populates="conversation", cascade="all, delete-orphan", order_by="ConversationMessage.id"
+    )
+
+
+class ConversationMessage(Base):
+    __tablename__ = "conversation_messages"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    conversation_id: Mapped[int] = mapped_column(ForeignKey("conversations.id", ondelete="CASCADE"), index=True)
+    role: Mapped[str] = mapped_column(String(20))  # "user" (the learner) or "assistant" (the AI)
+    content: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+    conversation: Mapped[Conversation] = relationship(back_populates="messages")

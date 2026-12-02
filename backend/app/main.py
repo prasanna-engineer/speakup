@@ -13,7 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app import models  # noqa: F401  — importing registers the tables with Base
 from app.config import settings
 from app.database import Base, engine
-from app.routers import auth, grammar, vocabulary
+from app.routers import auth, grammar, speaking, vocabulary
 
 
 @asynccontextmanager
@@ -42,6 +42,7 @@ app.add_middleware(
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(vocabulary.router, prefix="/api/v1")
 app.include_router(grammar.router, prefix="/api/v1")
+app.include_router(speaking.router, prefix="/api/v1")
 
 
 @app.get("/api/health")

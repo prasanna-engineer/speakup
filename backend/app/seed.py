@@ -12,7 +12,7 @@ from pathlib import Path
 from sqlalchemy import select
 
 from app.database import Base, SessionLocal, engine
-from app.models import GrammarExercise, GrammarLesson, Word
+from app.models import GrammarExercise, GrammarLesson, ReadAloudSentence, Scenario, Word
 
 # Path(__file__) = this file. .parent = its folder. / joins paths.
 DATA_DIR = Path(__file__).parent / "seed_data"
@@ -43,14 +43,35 @@ def seed_grammar(db) -> int:
     return added
 
 
+def seed_read_aloud(db) -> int:
+    data = json.loads((DATA_DIR / "read_aloud.json").read_text(encoding="utf-8"))
+    existing = set(db.scalars(select(ReadAloudSentence.text)))
+    new = [ReadAloudSentence(**item) for item in data if item["text"] not in existing]
+    db.add_all(new)
+    return len(new)
+
+
+def seed_scenarios(db) -> int:
+    data = json.loads((DATA_DIR / "scenarios.json").read_text(encoding="utf-8"))
+    existing = set(db.scalars(select(Scenario.slug)))
+    new = [Scenario(**item) for item in data if item["slug"] not in existing]
+    db.add_all(new)
+    return len(new)
+
+
 def run() -> None:
     Base.metadata.create_all(bind=engine)  # Make sure the tables exist
     # `with` closes the session automatically at the end.
     with SessionLocal() as db:
-        words = seed_words(db)
-        lessons = seed_grammar(db)
+        counts = {
+            "words": seed_words(db),
+            "grammar lessons": seed_grammar(db),
+            "read-aloud sentences": seed_read_aloud(db),
+            "conversation scenarios": seed_scenarios(db),
+        }
         db.commit()
-    print(f"Added {words} new words and {lessons} new grammar lessons.")
+    # Prints e.g. "Added: 0 words, 0 grammar lessons, 18 read-aloud sentences, 6 conversation scenarios"
+    print("Added: " + ", ".join(f"{n} {name}" for name, n in counts.items()))
 
 
 # This block runs only when you start the file directly (python -m app.seed),
