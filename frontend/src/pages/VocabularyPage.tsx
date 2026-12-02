@@ -38,7 +38,7 @@ export default function VocabularyPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Vocabulary</h1>
+      <h1 className="text-2xl font-semibold">Vocabulary</h1>
       <ErrorText error={topics.error ?? words.error ?? learn.error} />
 
       {/* Topic buttons */}

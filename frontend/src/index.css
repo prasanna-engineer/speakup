@@ -1,15 +1,63 @@
 /* Load Tailwind. After this, any Tailwind class name works in our components. */
 @import "tailwindcss";
 
-/* Our brand colour, usable as bg-brand-600, text-brand-700, etc. */
+/*
+  Theme: warm and calm, inspired by Claude's look.
+  - Cream backgrounds and warm greys instead of cold blue-greys
+  - A terracotta "clay" accent colour
+  - Serif headings, clean sans-serif body text
+
+  Everything in @theme becomes a Tailwind class. Because we REPLACE the
+  "slate" greys here, every existing class like bg-slate-50 or text-slate-500
+  turns warm automatically. No component needed changing.
+*/
 @theme {
-  --color-brand-50: #eef6ff;
-  --color-brand-100: #d9eaff;
-  --color-brand-500: #3b82f6;
-  --color-brand-600: #2563eb;
-  --color-brand-700: #1d4ed8;
+  /* Fonts (loaded from Google Fonts in index.html) */
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Source Serif 4", ui-serif, Georgia, serif;
+
+  /* Accent: clay / terracotta. Used as bg-brand-600, text-brand-700, etc. */
+  --color-brand-50: #fbf1ec;
+  --color-brand-100: #f5ded3;
+  --color-brand-500: #d97757;
+  --color-brand-600: #c96442;
+  --color-brand-700: #a9502f;
+
+  /* Warm greys (light → dark) */
+  --color-slate-50: #faf9f5;   /* page background (light) */
+  --color-slate-100: #f0eee6;
+  --color-slate-200: #e8e6dc;  /* borders */
+  --color-slate-300: #d9d6ca;
+  --color-slate-400: #a3a096;
+  --color-slate-500: #73726c;  /* secondary text */
+  --color-slate-600: #5e5d59;
+  --color-slate-700: #3d3d3a;
+  --color-slate-800: #30302e;  /* borders (dark) */
+  --color-slate-900: #262624;  /* cards (dark) */
+  --color-slate-950: #1f1e1d;  /* page background (dark) */
+}
+
+/*
+  In dark mode, the mid greys used for secondary text are too dim on dark cards,
+  so we make them lighter. Tailwind classes read these variables, so
+  text-slate-400 and text-slate-500 update everywhere automatically.
+*/
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-slate-400: #8f8d85;
+    --color-slate-500: #a6a39a;
+  }
 }
 
 body {
-  @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100;
+  @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
+}
+
+/* "@layer base" = default styles. Any Tailwind class on the element still wins. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    @apply font-serif tracking-tight;
+  }
 }

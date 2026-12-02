@@ -35,7 +35,7 @@ export default function QuizPage() {
     return (
       <Card className="mx-auto max-w-md text-center">
         <h1 className="text-xl font-semibold">Your score</h1>
-        <p className="mt-2 text-5xl font-bold text-brand-600">{score}/{questions.length}</p>
+        <p className="mt-2 font-serif text-5xl font-semibold text-brand-600">{score}/{questions.length}</p>
         <Button className="mt-6" onClick={restart}>Play again</Button>
       </Card>
     );
@@ -68,7 +68,7 @@ export default function QuizPage() {
       <Card className="text-center">
         <p className="text-sm text-slate-500">What does this word mean?</p>
         <div className="mt-2 flex items-center justify-center gap-1">
-          <h1 className="text-3xl font-bold">{q.word}</h1>
+          <h1 className="text-3xl font-semibold">{q.word}</h1>
           <SpeakButton text={q.word} />
         </div>
       </Card>

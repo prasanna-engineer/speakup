@@ -36,7 +36,7 @@ function NavBar() {
   return (
     <header className="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
       <nav className="mx-auto flex max-w-4xl flex-wrap items-center gap-1 px-4 py-3">
-        <span className="mr-4 text-lg font-bold text-brand-600">SpeakUp</span>
+        <span className="mr-4 font-serif text-xl font-semibold text-brand-600">SpeakUp</span>
         <NavLink to="/" end className={link}>Dashboard</NavLink>
         <NavLink to="/vocabulary" className={link}>Vocabulary</NavLink>
         <NavLink to="/review" className={link}>Review</NavLink>

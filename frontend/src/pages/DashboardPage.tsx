@@ -23,7 +23,7 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Hello, {user?.display_name} 👋</h1>
+        <h1 className="text-2xl font-semibold">Hello, {user?.display_name} 👋</h1>
         <p className="text-slate-500">Level {user?.level}. A few minutes every day works better than one long session.</p>
       </div>
 
@@ -34,7 +34,7 @@ export default function DashboardPage() {
         {tiles.map((t) => (
           <Card key={t.label}>
             <p className="text-sm text-slate-500">{t.label}</p>
-            <p className="mt-1 text-3xl font-bold">{isLoading ? "…" : t.value}</p>
+            <p className="mt-1 font-serif text-3xl font-semibold">{isLoading ? "…" : t.value}</p>
             <p className="mt-1 text-xs text-slate-400">{t.hint}</p>
           </Card>
         ))}

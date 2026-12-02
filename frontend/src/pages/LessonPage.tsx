@@ -26,7 +26,7 @@ export default function LessonPage() {
 
       <div>
         <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium dark:bg-slate-800">{lesson.level}</span>
-        <h1 className="mt-2 text-2xl font-bold">{lesson.title}</h1>
+        <h1 className="mt-2 text-2xl font-semibold">{lesson.title}</h1>
         <p className="text-slate-500">{lesson.summary}</p>
       </div>
 

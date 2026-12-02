@@ -11,7 +11,7 @@ export default function GrammarPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Grammar</h1>
+      <h1 className="text-2xl font-semibold">Grammar</h1>
 
       <Link
         to="/grammar/check"

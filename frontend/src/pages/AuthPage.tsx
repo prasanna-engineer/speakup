@@ -42,7 +42,7 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
 
   return (
     <div className="mx-auto mt-10 max-w-sm">
-      <h1 className="mb-1 text-center text-3xl font-bold text-brand-600">SpeakUp</h1>
+      <h1 className="mb-1 text-center text-3xl font-semibold text-brand-600">SpeakUp</h1>
       <p className="mb-6 text-center text-slate-500">Practise English a little every day.</p>
       <Card>
         <form onSubmit={handleSubmit} className="space-y-4">

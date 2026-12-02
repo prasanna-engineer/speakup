@@ -26,7 +26,7 @@ export default function CheckerPage() {
     <div className="mx-auto max-w-2xl space-y-6">
       <Link to="/grammar" className="text-sm text-brand-600 hover:underline">← Grammar</Link>
       <div>
-        <h1 className="text-2xl font-bold">Check my sentence</h1>
+        <h1 className="text-2xl font-semibold">Check my sentence</h1>
         <p className="text-slate-500">Write a sentence in English. The AI will fix it and explain why.</p>
       </div>
 

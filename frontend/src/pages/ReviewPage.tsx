@@ -71,7 +71,7 @@ export default function ReviewPage() {
 
       <Card className="min-h-64 text-center">
         <div className="flex items-center justify-center gap-1">
-          <h1 className="text-3xl font-bold">{card.word.word}</h1>
+          <h1 className="text-3xl font-semibold">{card.word.word}</h1>
           <SpeakButton text={card.word.word} />
         </div>
         <p className="text-slate-500">{card.word.ipa} · <i>{card.word.part_of_speech}</i></p>
