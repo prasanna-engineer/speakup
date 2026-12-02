@@ -1,0 +1,25 @@
+"""
+config.py — All app settings in one place.
+
+Values come from environment variables or the .env file.
+If a value is missing, the default written here is used.
+"""
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    # Each line is "name: type = default value".
+    # Pydantic reads DATABASE_URL from .env into database_url (it ignores upper/lower case).
+    database_url: str = "postgresql+psycopg://speakup:speakup@localhost:5433/speakup"
+    jwt_secret: str = "dev-secret-change-me"
+    jwt_algorithm: str = "HS256"          # The math used to sign tokens
+    access_token_minutes: int = 60 * 24  # 1 day
+    cors_origins: str = "http://localhost:5173"  # Comma-separated list of allowed websites
+
+    # Tells pydantic to also read the .env file
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+
+# One shared settings object. Other files import this:  from app.config import settings
+settings = Settings()

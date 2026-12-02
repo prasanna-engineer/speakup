@@ -1,0 +1,20 @@
+# Files Git should NEVER save to GitHub.
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Secrets — passwords and keys live in .env, which stays on your computer only
+.env
+
+# Node / React
+node_modules/
+dist/
+
+# Editors and macOS
+.vscode/
+.idea/
+.DS_Store
+*.tsbuildinfo

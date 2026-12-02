@@ -1,0 +1,59 @@
+// DashboardPage.tsx — Your progress at a glance.
+
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
+
+import { api } from "../api";
+import { useAuth } from "../auth";
+import { Card, ErrorText } from "../components/ui";
+
+export default function DashboardPage() {
+  const { user } = useAuth();
+
+  // useQuery calls api.stats() and gives us data / isLoading / error.
+  // queryKey is the cache name. Other pages can "invalidate" it to force a refresh.
+  const { data: stats, isLoading, error } = useQuery({ queryKey: ["stats"], queryFn: api.stats });
+
+  const tiles = [
+    { label: "Due for review", value: stats?.due_today, hint: "Review them now" },
+    { label: "Words learning", value: stats?.learning, hint: `of ${stats?.total_words ?? "…"} available` },
+    { label: "Mastered", value: stats?.mastered, hint: "Remembered for 3+ weeks" },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold">Hello, {user?.display_name} 👋</h1>
+        <p className="text-slate-500">Level {user?.level}. A few minutes every day works better than one long session.</p>
+      </div>
+
+      <ErrorText error={error} />
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        {/* .map turns each item of the array into a piece of UI. `key` helps React track them. */}
+        {tiles.map((t) => (
+          <Card key={t.label}>
+            <p className="text-sm text-slate-500">{t.label}</p>
+            <p className="mt-1 text-3xl font-bold">{isLoading ? "…" : t.value}</p>
+            <p className="mt-1 text-xs text-slate-400">{t.hint}</p>
+          </Card>
+        ))}
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Link to="/review" className="rounded-2xl bg-brand-600 p-6 text-white shadow-sm hover:bg-brand-700">
+          <p className="text-lg font-semibold">Start review →</p>
+          <p className="text-sm text-brand-100">Flashcards that are due today</p>
+        </Link>
+        <Link to="/vocabulary" className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:border-brand-500 dark:border-slate-800 dark:bg-slate-900">
+          <p className="text-lg font-semibold">Learn new words →</p>
+          <p className="text-sm text-slate-500">Browse words by topic</p>
+        </Link>
+        <Link to="/quiz" className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:border-brand-500 dark:border-slate-800 dark:bg-slate-900">
+          <p className="text-lg font-semibold">Take a quiz →</p>
+          <p className="text-sm text-slate-500">Test what you know</p>
+        </Link>
+      </div>
+    </div>
+  );
+}

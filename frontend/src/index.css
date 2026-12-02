@@ -1,0 +1,15 @@
+/* Load Tailwind. After this, any Tailwind class name works in our components. */
+@import "tailwindcss";
+
+/* Our brand colour, usable as bg-brand-600, text-brand-700, etc. */
+@theme {
+  --color-brand-50: #eef6ff;
+  --color-brand-100: #d9eaff;
+  --color-brand-500: #3b82f6;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100;
+}

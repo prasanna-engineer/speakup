@@ -1,0 +1,20 @@
+# Docker Compose starts helper programs ("services") for local development.
+# Right now we only need one: the PostgreSQL database.
+# Start it with:   docker compose up -d
+# Stop it with:    docker compose down
+
+services:
+  db:
+    image: postgres:16            # Official PostgreSQL version 16 image from Docker Hub
+    container_name: speakup-db
+    environment:                  # Settings the postgres image reads when it starts the first time
+      POSTGRES_USER: speakup
+      POSTGRES_PASSWORD: speakup  # Fine for your laptop. Production uses a real secret on AWS.
+      POSTGRES_DB: speakup
+    ports:
+      - "5433:5432"               # "your Mac's port : container's port". 5433 avoids clashing with any other Postgres.
+    volumes:
+      - pgdata:/var/lib/postgresql/data   # Keep data on disk so it survives restarts
+
+volumes:
+  pgdata:

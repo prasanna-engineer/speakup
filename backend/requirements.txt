@@ -1,0 +1,12 @@
+# Python libraries this backend needs. Install with:  pip install -r requirements.txt
+
+fastapi[standard]==0.115.12   # Web framework: turns Python functions into API endpoints (also installs uvicorn, the server)
+sqlalchemy==2.0.40            # ORM: lets us work with database tables as Python classes
+psycopg[binary]==3.2.6        # Driver: the "cable" between Python and PostgreSQL
+pydantic-settings==2.8.1      # Reads settings from the .env file
+pyjwt==2.10.1                 # Creates and checks login tokens (JWT)
+bcrypt==4.3.0                 # Hashes passwords so we never store them as plain text
+
+# Testing
+pytest==8.3.5
+httpx==0.28.1                 # Used by FastAPI's TestClient to call our API inside tests
