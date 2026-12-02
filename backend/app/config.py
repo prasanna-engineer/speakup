@@ -17,6 +17,12 @@ class Settings(BaseSettings):
     access_token_minutes: int = 60 * 24  # 1 day
     cors_origins: str = "http://localhost:5173"  # Comma-separated list of allowed websites
 
+    # AI sentence checker (see ai.py). Empty provider = AI turned off.
+    ai_provider: str = ""                # "anthropic" or "bedrock"
+    ai_model: str = "claude-opus-5-5"    # Which Claude model to use
+    anthropic_api_key: str = ""          # Only for ai_provider=anthropic
+    aws_region: str = "us-east-1"        # Only for ai_provider=bedrock
+
     # Tells pydantic to also read the .env file
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

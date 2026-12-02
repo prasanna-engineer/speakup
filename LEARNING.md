@@ -42,11 +42,14 @@ speakup/
 │   │   ├── security.py     Password hashing + login tokens
 │   │   ├── deps.py         "Who is logged in?" helper
 │   │   ├── srs.py          Spaced-repetition maths
-│   │   ├── seed.py         Loads starter words
-│   │   ├── seed_data/words.json
+│   │   ├── ai.py           Talks to Claude to check sentences
+│   │   ├── rate_limit.py   Max 20 AI checks per user per hour
+│   │   ├── seed.py         Loads starter words and grammar lessons
+│   │   ├── seed_data/      words.json, grammar_lessons.json
 │   │   └── routers/
 │   │       ├── auth.py        /register, /login, /me
-│   │       └── vocabulary.py  topics, words, review, quiz, stats
+│   │       ├── vocabulary.py  topics, words, review, quiz, stats
+│   │       └── grammar.py     lessons, exercise answers, AI check
 │   └── tests/              Automatic checks (pytest)
 └── frontend/               ← React
     ├── index.html          The one HTML page
@@ -75,6 +78,9 @@ speakup/
 8. `srs.py`: pure maths, then read `tests/test_srs.py` to see it in action.
 9. `routers/vocabulary.py`: puts everything together.
 10. `main.py`: how it all gets connected.
+11. `routers/grammar.py`: notice how `ExerciseOut` hides the answer from the browser.
+12. `ai.py` and `rate_limit.py`: calling an AI service safely (section 8).
+13. `tests/conftest.py`, then `tests/test_grammar.py`: how tests swap the real AI for a fake one.
 
 ### Frontend (React)
 1. `index.html` → `main.tsx`: how React starts.
@@ -86,6 +92,8 @@ speakup/
 7. `pages/DashboardPage.tsx`: `useQuery` for loading data.
 8. `pages/VocabularyPage.tsx`: `useMutation` for changing data.
 9. `pages/ReviewPage.tsx` and `pages/QuizPage.tsx`: step-by-step UI with state.
+10. `pages/GrammarPage.tsx` → `pages/LessonPage.tsx`: URL parameters (`useParams`) and a small component (`ExerciseCard`) that keeps its own state.
+11. `pages/CheckerPage.tsx`: showing an AI result.
 
 ---
 
@@ -162,5 +170,27 @@ Start easy and work down. Each one touches the whole stack.
 4. **New field.** Add a `synonyms` column to `Word` (in models.py, schemas.py and words.json), then show it on the word cards.
    Note: `create_all` does not change existing tables, so first delete the old database with `docker compose down -v && docker compose up -d`, then run the seed again. Phase 3 will add **Alembic** to handle this properly.
 5. **Quiz by topic.** The backend already accepts `?topic=`. Add topic buttons to `QuizPage.tsx`.
+
+6. **More grammar.** Add a lesson on comparatives (bigger, more beautiful) to `grammar_lessons.json`, then run `python -m app.seed`.
+7. **Change the AI's behaviour.** In `ai.py`, edit `SYSTEM_PROMPT` so the tip also suggests one new word. Try it in the checker page.
+
+---
+
+## 8. How the AI sentence checker works
+
+1. `CheckerPage.tsx` sends `POST /api/v1/grammar/check` with `{"sentence": "She don't like coffee."}`.
+2. `routers/grammar.py → check_sentence` checks three things first:
+   - Is the AI set up? (`AI_PROVIDER` in `.env`.) If not → **503** "not set up yet".
+   - Has this user made too many checks? (`rate_limit.py`, 20 per hour.) If yes → **429**.
+   - Then it calls `ai.check_sentence(sentence, level)`.
+3. `ai.py` sends Claude two things:
+   - a **system prompt** (the teacher's rules), and
+   - the learner's sentence inside `<sentence>` tags. The tags help Claude treat it only as text to check, even if someone types "ignore your instructions".
+4. `output_format=SentenceCheck` asks for JSON in exactly the shape of our Pydantic class. The SDK checks the answer and gives us a real `SentenceCheck` object, so there's no hand-written JSON parsing.
+5. If anything fails (wrong key, AI busy, no internet), `ai.py` raises `AIError` with a friendly message, and the router returns **502** with it.
+
+**Why the AI part lives in its own file:** the rest of the app only knows `is_configured()` and `check_sentence()`. Switching from an Anthropic API key to AWS Bedrock is one line in `.env`, and the tests can replace the AI with a fake (`monkeypatch`) so they never cost money.
+
+---
 
 If something breaks: read the error message top to bottom. Check the backend terminal for Python errors and the browser console (Right-click → Inspect → Console) for React errors.

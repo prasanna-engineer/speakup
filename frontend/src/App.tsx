@@ -9,6 +9,9 @@ import DashboardPage from "./pages/DashboardPage";
 import VocabularyPage from "./pages/VocabularyPage";
 import ReviewPage from "./pages/ReviewPage";
 import QuizPage from "./pages/QuizPage";
+import GrammarPage from "./pages/GrammarPage";
+import LessonPage from "./pages/LessonPage";
+import CheckerPage from "./pages/CheckerPage";
 
 // Shows the page only when logged in; otherwise sends you to /login.
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -38,6 +41,7 @@ function NavBar() {
         <NavLink to="/vocabulary" className={link}>Vocabulary</NavLink>
         <NavLink to="/review" className={link}>Review</NavLink>
         <NavLink to="/quiz" className={link}>Quiz</NavLink>
+        <NavLink to="/grammar" className={link}>Grammar</NavLink>
         <button onClick={logout} className="ml-auto text-sm text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">
           Log out
         </button>
@@ -59,6 +63,10 @@ export default function App() {
           <Route path="/vocabulary" element={<RequireAuth><VocabularyPage /></RequireAuth>} />
           <Route path="/review" element={<RequireAuth><ReviewPage /></RequireAuth>} />
           <Route path="/quiz" element={<RequireAuth><QuizPage /></RequireAuth>} />
+          <Route path="/grammar" element={<RequireAuth><GrammarPage /></RequireAuth>} />
+          {/* A fixed path like /grammar/check wins over a :slug pattern, so this order is safe */}
+          <Route path="/grammar/check" element={<RequireAuth><CheckerPage /></RequireAuth>} />
+          <Route path="/grammar/:slug" element={<RequireAuth><LessonPage /></RequireAuth>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

@@ -102,3 +102,77 @@ class QuizQuestion(BaseModel):
     word: str
     options: list[str]  # 4 meanings to choose from
     answer_index: int   # Which option is correct (0–3)
+
+
+# ---------- Grammar (Phase 3) ----------
+
+class LessonSummary(BaseModel):
+    """One row in the lesson list."""
+    slug: str
+    title: str
+    level: str
+    summary: str
+    total_exercises: int
+    solved_exercises: int  # How many this user has answered correctly at least once
+
+
+class CommonMistake(BaseModel):
+    wrong: str
+    right: str
+    why: str
+
+
+class ExerciseOut(BaseModel):
+    """A question as the browser sees it. Notice: NO `answer` field, so nobody can peek."""
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    kind: str  # "choice" or "fill"
+    prompt: str
+    options: list[str]
+
+
+class LessonDetail(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    slug: str
+    title: str
+    level: str
+    summary: str
+    explanation: str
+    examples: list[str]
+    common_mistakes: list[CommonMistake]
+    exercises: list[ExerciseOut]
+
+
+class AnswerIn(BaseModel):
+    answer: str = Field(min_length=1, max_length=200)
+
+
+class AnswerResult(BaseModel):
+    correct: bool
+    correct_answer: str  # Shown after answering, so the learner can see the right one
+    explanation: str
+
+
+# ---------- AI sentence checker ----------
+
+class SentenceIn(BaseModel):
+    sentence: str = Field(min_length=2, max_length=500)
+
+
+class Mistake(BaseModel):
+    original: str     # The wrong part, copied from the learner's sentence
+    correction: str   # What it should be
+    explanation: str  # A short, simple reason
+
+
+class SentenceCheck(BaseModel):
+    """
+    What the AI must return. We give this exact shape to Claude, and the SDK
+    checks the answer matches it before our code sees it.
+    """
+    is_correct: bool
+    corrected_sentence: str
+    mistakes: list[Mistake]
+    tip: str  # One friendly tip to help the learner improve

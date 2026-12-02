@@ -1,0 +1,164 @@
+[
+  {
+    "slug": "present-simple",
+    "title": "Present simple",
+    "level": "A1",
+    "position": 1,
+    "summary": "Talk about habits, routines and facts.",
+    "explanation": "Use the present simple for things that happen regularly (habits and routines) and for facts that are always true.\n\nForm: subject + base verb. With he, she and it, add -s or -es to the verb (work → works, watch → watches, study → studies).\n\nNegatives use do not (don't) or does not (doesn't) + base verb. Questions start with Do or Does + subject + base verb.\n\nAfter doesn't and does, the verb has NO -s: She doesn't like coffee. Does he play tennis?",
+    "examples": [
+      "I work in a hospital.",
+      "She watches TV every evening.",
+      "Water boils at 100 degrees.",
+      "He doesn't eat meat.",
+      "Do you speak French?"
+    ],
+    "common_mistakes": [
+      {"wrong": "She work in a bank.", "right": "She works in a bank.", "why": "With he/she/it, add -s to the verb."},
+      {"wrong": "He doesn't likes pizza.", "right": "He doesn't like pizza.", "why": "After doesn't, use the base verb with no -s."},
+      {"wrong": "Do she live here?", "right": "Does she live here?", "why": "Use Does for questions with he/she/it."}
+    ],
+    "exercises": [
+      {"kind": "choice", "prompt": "My brother ___ in London.", "options": ["live", "lives", "living", "is live"], "answer": "lives", "explanation": "He/she/it + verb with -s: my brother lives."},
+      {"kind": "choice", "prompt": "___ you like chocolate?", "options": ["Does", "Are", "Do", "Is"], "answer": "Do", "explanation": "Questions with I/you/we/they start with Do."},
+      {"kind": "fill", "prompt": "She ___ (not / drink) coffee.", "options": [], "answer": "doesn't drink|does not drink", "explanation": "Negative with she: doesn't + base verb (drink, not drinks)."},
+      {"kind": "fill", "prompt": "The shop ___ (open) at 9 a.m. every day.", "options": [], "answer": "opens", "explanation": "The shop = it, so add -s: opens."},
+      {"kind": "choice", "prompt": "Which sentence is correct?", "options": ["He watchs films.", "He watches films.", "He watch films.", "He watchies films."], "answer": "He watches films.", "explanation": "Verbs ending in -ch, -sh, -s, -x, -o add -es: watches."}
+    ]
+  },
+  {
+    "slug": "articles",
+    "title": "Articles: a, an, the",
+    "level": "A1",
+    "position": 2,
+    "summary": "When to use a, an, the — or nothing at all.",
+    "explanation": "Use a or an with one (singular) thing when it is not specific or you mention it for the first time.\n\nChoose by SOUND, not spelling: a before a consonant sound (a book, a university), an before a vowel sound (an apple, an hour).\n\nUse the when both people know which thing you mean: because you mentioned it before, because there is only one (the sun), or because it is clear from the situation (Close the door).\n\nUse no article for general plurals and uncountable nouns: Dogs are friendly. I love music.",
+    "examples": [
+      "I saw a cat. The cat was black.",
+      "She is an engineer.",
+      "It takes an hour.",
+      "The moon is bright tonight.",
+      "Cats like fish."
+    ],
+    "common_mistakes": [
+      {"wrong": "She is engineer.", "right": "She is an engineer.", "why": "Jobs need a/an in front: a teacher, an engineer."},
+      {"wrong": "I need a advice.", "right": "I need some advice.", "why": "Advice is uncountable, so it can't take a/an."},
+      {"wrong": "The life is beautiful.", "right": "Life is beautiful.", "why": "Use no article when you talk about something in general."}
+    ],
+    "exercises": [
+      {"kind": "choice", "prompt": "I waited for ___ hour.", "options": ["a", "an", "the", "—"], "answer": "an", "explanation": "Hour starts with a vowel SOUND (the h is silent), so: an hour."},
+      {"kind": "choice", "prompt": "She studies at ___ university in Madrid.", "options": ["a", "an", "the", "—"], "answer": "a", "explanation": "University starts with a 'you' sound (a consonant sound), so: a university."},
+      {"kind": "choice", "prompt": "I bought a shirt and a hat. ___ shirt was cheap.", "options": ["A", "An", "The", "—"], "answer": "The", "explanation": "We already mentioned the shirt, so now it is specific: the shirt."},
+      {"kind": "fill", "prompt": "Can you open ___ window, please? It's hot.", "options": [], "answer": "the", "explanation": "Both people know which window, so use the."},
+      {"kind": "choice", "prompt": "Which sentence is correct?", "options": ["I love the music.", "I love music.", "I love a music.", "I love an music."], "answer": "I love music.", "explanation": "Music in general is uncountable and general, so no article."}
+    ]
+  },
+  {
+    "slug": "present-continuous",
+    "title": "Present continuous",
+    "level": "A1",
+    "position": 3,
+    "summary": "Talk about what is happening right now.",
+    "explanation": "Use the present continuous for actions happening now, or around now, and for temporary situations.\n\nForm: am / is / are + verb-ing. I am reading. She is cooking. They are playing.\n\nSpelling: drop a final -e (make → making), and double a final consonant after one short vowel (run → running, sit → sitting).\n\nSome verbs are usually NOT used in the continuous form because they describe states, not actions: like, love, want, know, need, believe. Say I want a coffee, not I am wanting a coffee.",
+    "examples": [
+      "I am reading a book right now.",
+      "Look! It's raining.",
+      "They are staying with friends this week.",
+      "What are you doing?",
+      "She isn't working today."
+    ],
+    "common_mistakes": [
+      {"wrong": "I reading a book.", "right": "I am reading a book.", "why": "Don't forget am/is/are."},
+      {"wrong": "I am knowing the answer.", "right": "I know the answer.", "why": "Know is a state verb, so use the present simple."},
+      {"wrong": "He is runing.", "right": "He is running.", "why": "Run has one short vowel + consonant, so double the n."}
+    ],
+    "exercises": [
+      {"kind": "fill", "prompt": "Be quiet! The baby ___ (sleep).", "options": [], "answer": "is sleeping|'s sleeping", "explanation": "Happening now: is + sleeping."},
+      {"kind": "choice", "prompt": "What ___ you doing?", "options": ["is", "are", "do", "am"], "answer": "are", "explanation": "You → are: What are you doing?"},
+      {"kind": "choice", "prompt": "Which sentence is correct?", "options": ["I am wanting a drink.", "I want a drink.", "I wanting a drink.", "I am want a drink."], "answer": "I want a drink.", "explanation": "Want is a state verb, so we don't use -ing."},
+      {"kind": "fill", "prompt": "Look! The children ___ (swim) in the lake.", "options": [], "answer": "are swimming|'re swimming", "explanation": "Plural subject → are, and swim doubles the m: swimming."},
+      {"kind": "choice", "prompt": "She ___ to music at the moment.", "options": ["listens", "is listening", "listen", "are listening"], "answer": "is listening", "explanation": "'At the moment' = now, so use the present continuous."}
+    ]
+  },
+  {
+    "slug": "past-simple",
+    "title": "Past simple",
+    "level": "A2",
+    "position": 4,
+    "summary": "Talk about finished actions in the past.",
+    "explanation": "Use the past simple for actions that started and finished in the past, often with a time word: yesterday, last week, in 2020, two days ago.\n\nRegular verbs add -ed (work → worked, live → lived, study → studied, stop → stopped).\n\nMany common verbs are irregular and must be learned: go → went, have → had, see → saw, buy → bought, eat → ate, make → made.\n\nNegatives and questions use did + base verb: I didn't go. Did you see it? After did / didn't, never use the past form.",
+    "examples": [
+      "I visited my grandmother last weekend.",
+      "We went to the beach yesterday.",
+      "She didn't call me.",
+      "Did you finish your homework?",
+      "They bought a new car in 2023."
+    ],
+    "common_mistakes": [
+      {"wrong": "I didn't went to school.", "right": "I didn't go to school.", "why": "After didn't, use the base verb."},
+      {"wrong": "Did you saw the film?", "right": "Did you see the film?", "why": "After did, use the base verb."},
+      {"wrong": "Yesterday I go to the park.", "right": "Yesterday I went to the park.", "why": "Yesterday is finished time, so use the past form."}
+    ],
+    "exercises": [
+      {"kind": "fill", "prompt": "Last night I ___ (watch) a great film.", "options": [], "answer": "watched", "explanation": "Regular verb: watch + ed."},
+      {"kind": "choice", "prompt": "We ___ pizza for dinner yesterday.", "options": ["eat", "ate", "eaten", "eated"], "answer": "ate", "explanation": "Eat is irregular: eat → ate."},
+      {"kind": "choice", "prompt": "___ you enjoy the party?", "options": ["Do", "Were", "Did", "Was"], "answer": "Did", "explanation": "Past questions with a main verb use Did + base verb."},
+      {"kind": "fill", "prompt": "She ___ (not / see) the message.", "options": [], "answer": "didn't see|did not see", "explanation": "Negative: didn't + base verb (see, not saw)."},
+      {"kind": "choice", "prompt": "Which sentence is correct?", "options": ["He buyed a phone.", "He bought a phone.", "He did bought a phone.", "He buy a phone yesterday."], "answer": "He bought a phone.", "explanation": "Buy is irregular: buy → bought."}
+    ]
+  },
+  {
+    "slug": "prepositions-of-time",
+    "title": "In, on, at for time",
+    "level": "A2",
+    "position": 5,
+    "summary": "Choose the right word for times, days and dates.",
+    "explanation": "AT for exact times and some fixed phrases: at 7 o'clock, at noon, at night, at the weekend (British English).\n\nON for days and dates: on Monday, on 5 June, on my birthday, on Christmas Day.\n\nIN for longer periods: in May, in 2024, in summer, in the morning, in the 1990s.\n\nNo preposition before this, next, last and every: I'll see you next Friday (not on next Friday).",
+    "examples": [
+      "The meeting starts at 9:30.",
+      "I was born on 12 March.",
+      "We go skiing in winter.",
+      "She works in the evening.",
+      "See you next week!"
+    ],
+    "common_mistakes": [
+      {"wrong": "I'll call you in Monday.", "right": "I'll call you on Monday.", "why": "Days take on."},
+      {"wrong": "See you on next week.", "right": "See you next week.", "why": "No preposition before next/last/this/every."},
+      {"wrong": "He arrived in 6 o'clock.", "right": "He arrived at 6 o'clock.", "why": "Exact times take at."}
+    ],
+    "exercises": [
+      {"kind": "choice", "prompt": "The train leaves ___ 6:45.", "options": ["in", "on", "at", "—"], "answer": "at", "explanation": "Exact time → at."},
+      {"kind": "choice", "prompt": "My birthday is ___ July.", "options": ["in", "on", "at", "—"], "answer": "in", "explanation": "Months → in."},
+      {"kind": "fill", "prompt": "We have a test ___ Friday.", "options": [], "answer": "on", "explanation": "Days → on."},
+      {"kind": "choice", "prompt": "I'm going to Spain ___ next month.", "options": ["in", "on", "at", "—"], "answer": "—", "explanation": "No preposition before next."},
+      {"kind": "fill", "prompt": "I usually read ___ the evening.", "options": [], "answer": "in", "explanation": "Parts of the day (morning, afternoon, evening) → in. But: at night."}
+    ]
+  },
+  {
+    "slug": "present-perfect",
+    "title": "Present perfect",
+    "level": "B1",
+    "position": 6,
+    "summary": "Connect the past to now: experiences and recent news.",
+    "explanation": "Use the present perfect when the exact time is not important or not finished, and the past connects to now:\n• Life experience: I have been to Japan.\n• Recent news: She has just finished her exam.\n• Something that started in the past and continues: We have lived here for five years / since 2020.\n\nForm: have / has + past participle (worked, been, seen, done, written).\n\nDon't use it with a finished time word like yesterday, last year or in 2019 — use the past simple there.\n\nfor + a length of time (for two hours). since + a starting point (since Monday).",
+    "examples": [
+      "I have visited Paris twice.",
+      "Have you ever eaten sushi?",
+      "He has just left the office.",
+      "They've known each other since 2015.",
+      "I haven't finished yet."
+    ],
+    "common_mistakes": [
+      {"wrong": "I have seen him yesterday.", "right": "I saw him yesterday.", "why": "Yesterday is a finished time, so use the past simple."},
+      {"wrong": "I live here since 2020.", "right": "I have lived here since 2020.", "why": "Started in the past and still true → present perfect."},
+      {"wrong": "She has went home.", "right": "She has gone home.", "why": "Use the past participle (gone), not the past simple (went)."}
+    ],
+    "exercises": [
+      {"kind": "choice", "prompt": "___ you ever been to Canada?", "options": ["Did", "Have", "Has", "Are"], "answer": "Have", "explanation": "Life experience question: Have you ever + past participle."},
+      {"kind": "choice", "prompt": "I've worked here ___ three years.", "options": ["since", "for", "from", "during"], "answer": "for", "explanation": "Three years is a length of time → for."},
+      {"kind": "fill", "prompt": "She ___ (just / finish) her report.", "options": [], "answer": "has just finished|'s just finished", "explanation": "has + just + past participle."},
+      {"kind": "choice", "prompt": "Which sentence is correct?", "options": ["I have bought this bag last week.", "I bought this bag last week.", "I have buy this bag last week.", "I did bought this bag last week."], "answer": "I bought this bag last week.", "explanation": "Last week is a finished time → past simple."},
+      {"kind": "fill", "prompt": "We have been friends ___ we were children.", "options": [], "answer": "since", "explanation": "'We were children' is a starting point → since."}
+    ]
+  }
+]

@@ -86,3 +86,40 @@ export const api = {
   quiz: (topic?: string) =>
     request<QuizQuestion[]>(`/vocabulary/quiz${topic ? `?topic=${encodeURIComponent(topic)}` : ""}`),
 };
+
+// ---------- Grammar (Phase 3) ----------
+
+export type LessonSummary = {
+  slug: string;
+  title: string;
+  level: string;
+  summary: string;
+  total_exercises: number;
+  solved_exercises: number;
+};
+export type Exercise = { id: number; kind: "choice" | "fill"; prompt: string; options: string[] };
+export type LessonDetail = {
+  slug: string;
+  title: string;
+  level: string;
+  summary: string;
+  explanation: string;
+  examples: string[];
+  common_mistakes: { wrong: string; right: string; why: string }[];
+  exercises: Exercise[];
+};
+export type AnswerResult = { correct: boolean; correct_answer: string; explanation: string };
+export type SentenceCheck = {
+  is_correct: boolean;
+  corrected_sentence: string;
+  mistakes: { original: string; correction: string; explanation: string }[];
+  tip: string;
+};
+
+export const grammarApi = {
+  lessons: () => request<LessonSummary[]>("/grammar/lessons"),
+  lesson: (slug: string) => request<LessonDetail>(`/grammar/lessons/${encodeURIComponent(slug)}`),
+  answer: (exerciseId: number, answer: string) =>
+    request<AnswerResult>(`/grammar/exercises/${exerciseId}/answer`, { method: "POST", body: { answer } }),
+  check: (sentence: string) => request<SentenceCheck>("/grammar/check", { method: "POST", body: { sentence } }),
+};
