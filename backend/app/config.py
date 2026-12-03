@@ -9,6 +9,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    # "development" on your Mac. "production" on the live server: it refuses unsafe settings.
+    app_env: str = "development"
+
     # Each line is "name: type = default value".
     # Pydantic reads DATABASE_URL from .env into database_url (it ignores upper/lower case).
     database_url: str = "postgresql+psycopg://speakup:speakup@localhost:5433/speakup"
@@ -38,3 +41,9 @@ class Settings(BaseSettings):
 
 # One shared settings object. Other files import this:  from app.config import settings
 settings = Settings()
+
+# Safety check: the live server must never run with the public development secret.
+if settings.app_env == "production" and (
+    settings.jwt_secret in ("", "dev-secret-change-me", "change-me-to-a-long-random-string") or len(settings.jwt_secret) < 32
+):
+    raise RuntimeError("JWT_SECRET must be a long random value (32+ characters) when APP_ENV=production.")
