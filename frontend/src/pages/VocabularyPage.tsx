@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 
 import { api } from "../api";
 import SpeakButton from "../components/SpeakButton";
@@ -38,7 +39,13 @@ export default function VocabularyPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Vocabulary</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold">Vocabulary</h1>
+        <div className="flex gap-2">
+          <Link to="/review"><Button>Review due words</Button></Link>
+          <Link to="/quiz"><Button variant="secondary">Take a quiz</Button></Link>
+        </div>
+      </div>
       <ErrorText error={topics.error ?? words.error ?? learn.error} />
 
       {/* Topic buttons */}

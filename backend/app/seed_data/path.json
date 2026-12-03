@@ -1,0 +1,170 @@
+[
+  {
+    "slug": "hello", "title": "Hello!", "level": "A1", "position": 1,
+    "description": "Say hello, introduce yourself and ask simple questions.",
+    "lessons": [
+      {
+        "slug": "saying-hello", "title": "Saying hello",
+        "exercises": [
+          {"kind": "match", "pairs": [["Hello", "a greeting"], ["Goodbye", "said when you leave"], ["Please", "a polite word when you ask"], ["Thank you", "said when someone helps you"]]},
+          {"kind": "choice", "prompt": "___ name is Anna.", "options": ["My", "I", "Me", "Mine"], "answer": "My", "explanation": "Use 'my' before a noun: my name, my house."},
+          {"kind": "listen", "audio": "Nice to meet you.", "options": ["Nice to meet you.", "Nice to see you.", "Nice to eat you."], "answer": "Nice to meet you."},
+          {"kind": "build", "prompt": "Put the words in order.", "tiles": ["is", "name", "My", "Tom"], "extra": ["are"], "answer": "My name is Tom", "explanation": "Subject first: My name + is + Tom."},
+          {"kind": "fill", "prompt": "I ___ from Brazil.", "answer": "am|'m", "explanation": "I + am. You can also say I'm."},
+          {"kind": "speak", "text": "Hello, my name is Sam."}
+        ]
+      },
+      {
+        "slug": "about-you", "title": "Questions about you",
+        "exercises": [
+          {"kind": "choice", "prompt": "Where ___ you from?", "options": ["is", "are", "am", "do"], "answer": "are", "explanation": "You + are: Where are you from?"},
+          {"kind": "build", "prompt": "Make a question.", "tiles": ["you", "How", "are"], "extra": ["is"], "answer": "How are you", "explanation": "Question word first, then are + you."},
+          {"kind": "listen_type", "audio": "I am a teacher."},
+          {"kind": "match", "pairs": [["teacher", "works in a school"], ["doctor", "helps sick people"], ["student", "learns at school"], ["chef", "cooks in a restaurant"]]},
+          {"kind": "fill", "prompt": "She ___ a doctor.", "answer": "is|'s", "explanation": "He / she / it + is."},
+          {"kind": "speak", "text": "Nice to meet you, too."}
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "my-day", "title": "My day", "level": "A1", "position": 2,
+    "description": "Talk about your daily routine and how often you do things.",
+    "lessons": [
+      {
+        "slug": "daily-routine", "title": "Daily routine",
+        "exercises": [
+          {"kind": "match", "pairs": [["wake up", "stop sleeping"], ["have breakfast", "eat in the morning"], ["go to bed", "start sleeping at night"], ["take a shower", "wash your body"]]},
+          {"kind": "choice", "prompt": "He ___ up at seven.", "options": ["wake", "wakes", "waking", "is wake"], "answer": "wakes", "explanation": "He / she / it + verb with -s."},
+          {"kind": "build", "prompt": "Put the words in order.", "tiles": ["I", "coffee", "drink", "every", "morning"], "extra": [], "answer": "I drink coffee every morning", "explanation": "Who + does what + when."},
+          {"kind": "listen", "audio": "She goes to work by bus.", "options": ["She goes to work by bus.", "She goes to walk by bus.", "She go to work by bus."], "answer": "She goes to work by bus."},
+          {"kind": "fill", "prompt": "They ___ (not / work) on Sundays.", "answer": "don't work|do not work", "explanation": "I / you / we / they + don't + verb."},
+          {"kind": "speak", "text": "I usually have breakfast at eight."}
+        ]
+      },
+      {
+        "slug": "how-often", "title": "How often?",
+        "exercises": [
+          {"kind": "choice", "prompt": "I ___ drink coffee at night, because then I can't sleep.", "options": ["always", "never", "often", "usually"], "answer": "never", "explanation": "Never = 0% of the time."},
+          {"kind": "match", "pairs": [["always", "100% of the time"], ["usually", "most of the time"], ["sometimes", "some of the time"], ["never", "0% of the time"]]},
+          {"kind": "build", "prompt": "Make a question.", "tiles": ["What", "do", "you", "time", "get", "up"], "extra": ["does"], "answer": "What time do you get up", "explanation": "What time + do + you + verb?"},
+          {"kind": "listen_type", "audio": "We have lunch at one o'clock."},
+          {"kind": "fill", "prompt": "___ she like tea?", "answer": "Does", "explanation": "Questions with he / she / it start with Does."},
+          {"kind": "speak", "text": "What time do you start work?"}
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "travel", "title": "Travel", "level": "A2", "position": 3,
+    "description": "Get through the airport and tell people about your trip.",
+    "lessons": [
+      {
+        "slug": "at-the-airport", "title": "At the airport",
+        "exercises": [
+          {"kind": "match", "pairs": [["passport", "document for travelling abroad"], ["luggage", "your bags and suitcases"], ["delay", "when something is late"], ["departure", "the moment you leave"]]},
+          {"kind": "choice", "prompt": "Last summer we ___ to Italy.", "options": ["go", "went", "gone", "going"], "answer": "went", "explanation": "Last summer = finished past time, so use the past simple: go → went."},
+          {"kind": "listen", "audio": "Our flight was delayed by two hours.", "options": ["Our flight was delayed by two hours.", "Our flight was delayed for two days.", "Our fight was delayed by two hours."], "answer": "Our flight was delayed by two hours."},
+          {"kind": "build", "prompt": "Make a question.", "tiles": ["Did", "you", "have", "a", "good", "flight"], "extra": ["had"], "answer": "Did you have a good flight", "explanation": "Did + you + base verb (have, not had)."},
+          {"kind": "fill", "prompt": "I ___ (not / sleep) on the plane.", "answer": "didn't sleep|did not sleep", "explanation": "didn't + base verb."},
+          {"kind": "speak", "text": "Excuse me, where is the check-in desk?"}
+        ]
+      },
+      {
+        "slug": "travel-story", "title": "Telling a travel story",
+        "exercises": [
+          {"kind": "choice", "prompt": "We ___ a lot of photos.", "options": ["take", "took", "taked", "taken"], "answer": "took", "explanation": "Take is irregular: take → took."},
+          {"kind": "build", "prompt": "Put the words in order.", "tiles": ["The", "hotel", "was", "near", "the", "beach"], "extra": ["were"], "answer": "The hotel was near the beach", "explanation": "The hotel (it) + was."},
+          {"kind": "listen_type", "audio": "We visited a beautiful old castle."},
+          {"kind": "match", "pairs": [["buy", "bought"], ["see", "saw"], ["eat", "ate"], ["make", "made"]]},
+          {"kind": "fill", "prompt": "___ you enjoy the trip?", "answer": "Did", "explanation": "Past questions: Did + you + base verb."},
+          {"kind": "speak", "text": "It was the best holiday of my life."}
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "food", "title": "Food and eating out", "level": "A2", "position": 4,
+    "description": "Order in a restaurant and talk about food you have at home.",
+    "lessons": [
+      {
+        "slug": "ordering-food", "title": "Ordering food",
+        "exercises": [
+          {"kind": "match", "pairs": [["menu", "list of food in a restaurant"], ["bill", "paper that shows how much to pay"], ["waiter", "person who brings your food"], ["tip", "extra money for good service"]]},
+          {"kind": "choice", "prompt": "___ I have the soup, please?", "options": ["Can", "Do", "Am", "Have"], "answer": "Can", "explanation": "Can I have...? is a polite way to order."},
+          {"kind": "listen", "audio": "Would you like something to drink?", "options": ["Would you like something to drink?", "Would you like something to think?", "Did you like something to drink?"], "answer": "Would you like something to drink?"},
+          {"kind": "build", "prompt": "Order a drink.", "tiles": ["I'd", "like", "a", "glass", "of", "water"], "extra": ["want"], "answer": "I'd like a glass of water", "explanation": "I'd like is more polite than I want."},
+          {"kind": "fill", "prompt": "How ___ is the salad? It's eight pounds.", "answer": "much", "explanation": "How much = what price."},
+          {"kind": "speak", "text": "Could I have the bill, please?"}
+        ]
+      },
+      {
+        "slug": "some-and-any", "title": "Some, any and how many",
+        "exercises": [
+          {"kind": "choice", "prompt": "There isn't ___ milk in the fridge.", "options": ["many", "some", "any", "a"], "answer": "any", "explanation": "Use any in negatives and questions."},
+          {"kind": "match", "pairs": [["a loaf of", "bread"], ["a bottle of", "water"], ["a piece of", "cake"], ["a bowl of", "soup"]]},
+          {"kind": "build", "prompt": "Make a question.", "tiles": ["How", "many", "eggs", "do", "we", "need"], "extra": ["much"], "answer": "How many eggs do we need", "explanation": "How many + things you can count (eggs)."},
+          {"kind": "listen_type", "audio": "Can we have some more bread, please?"},
+          {"kind": "fill", "prompt": "There are ___ apples on the table, but not many.", "answer": "some", "explanation": "Use some in positive sentences."},
+          {"kind": "speak", "text": "This pasta is delicious."}
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "work", "title": "Work and experience", "level": "B1", "position": 5,
+    "description": "Talk about your experience and get ready for a job interview.",
+    "lessons": [
+      {
+        "slug": "experience", "title": "Talking about experience",
+        "exercises": [
+          {"kind": "choice", "prompt": "I ___ to New York twice.", "options": ["have been", "was been", "have went", "am"], "answer": "have been", "explanation": "Life experience, no time given: present perfect (have been)."},
+          {"kind": "match", "pairs": [["since 2019", "from a starting point"], ["for two years", "a length of time"], ["already", "sooner than expected"], ["yet", "until now (in questions)"]]},
+          {"kind": "listen", "audio": "I've just finished the report.", "options": ["I've just finished the report.", "I just finish the report.", "I've just finished the sport."], "answer": "I've just finished the report."},
+          {"kind": "build", "prompt": "Make a question.", "tiles": ["Have", "you", "ever", "worked", "abroad"], "extra": ["work"], "answer": "Have you ever worked abroad", "explanation": "Have + you + ever + past participle."},
+          {"kind": "fill", "prompt": "She's lived here ___ 2015.", "answer": "since", "explanation": "2015 is a starting point, so use since."},
+          {"kind": "speak", "text": "I've worked in sales for three years."}
+        ]
+      },
+      {
+        "slug": "job-interview", "title": "A job interview",
+        "exercises": [
+          {"kind": "choice", "prompt": "What would you say is your greatest ___?", "options": ["strength", "strong", "strongly", "stronger"], "answer": "strength", "explanation": "After 'your greatest' you need a noun: strength."},
+          {"kind": "match", "pairs": [["deadline", "the date work must be finished"], ["colleague", "a person you work with"], ["promotion", "a move to a higher job"], ["salary", "money you earn for your job"]]},
+          {"kind": "build", "prompt": "Talk about yourself.", "tiles": ["I'm", "good", "at", "working", "in", "a", "team"], "extra": ["work"], "answer": "I'm good at working in a team", "explanation": "good at + verb-ing."},
+          {"kind": "listen_type", "audio": "I'm looking for a new challenge."},
+          {"kind": "fill", "prompt": "I haven't heard back from them ___.", "answer": "yet", "explanation": "Use yet at the end of negatives and questions."},
+          {"kind": "speak", "text": "Could you tell me more about the role?"}
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "opinions-plans", "title": "Opinions and plans", "level": "B1", "position": 6,
+    "description": "Give your opinion politely and talk about the future.",
+    "lessons": [
+      {
+        "slug": "opinions", "title": "Giving opinions",
+        "exercises": [
+          {"kind": "choice", "prompt": "In my ___, online classes are more flexible.", "options": ["opinion", "think", "idea", "mind"], "answer": "opinion", "explanation": "The phrase is 'In my opinion'."},
+          {"kind": "match", "pairs": [["I agree.", "I think the same."], ["I disagree.", "I think differently."], ["It depends.", "It changes in different situations."], ["That's a good point.", "Your idea makes sense."]]},
+          {"kind": "listen", "audio": "I see what you mean, but I'm not sure.", "options": ["I see what you mean, but I'm not sure.", "I see what you mean, so I'm sure.", "I said what you mean, but I'm not sure."], "answer": "I see what you mean, but I'm not sure."},
+          {"kind": "build", "prompt": "Disagree politely.", "tiles": ["I", "don't", "think", "that's", "a", "good", "idea"], "extra": ["isn't"], "answer": "I don't think that's a good idea", "explanation": "In English we usually say 'I don't think...' rather than 'I think... isn't'."},
+          {"kind": "fill", "prompt": "If it rains tomorrow, we ___ stay at home.", "answer": "will|'ll", "explanation": "If + present, will + verb (first conditional)."},
+          {"kind": "speak", "text": "I'm not sure I agree with that."}
+        ]
+      },
+      {
+        "slug": "future-plans", "title": "Future plans",
+        "exercises": [
+          {"kind": "choice", "prompt": "Look at those dark clouds! It ___ rain.", "options": ["is going to", "will to", "rains", "going"], "answer": "is going to", "explanation": "We can see evidence now, so use 'going to'."},
+          {"kind": "match", "pairs": [["plan", "something you decide to do"], ["goal", "something you want to achieve"], ["postpone", "move to a later time"], ["book", "reserve a place or ticket"]]},
+          {"kind": "build", "prompt": "Talk about a plan.", "tiles": ["I'm", "going", "to", "study", "English", "every", "day"], "extra": ["will"], "answer": "I'm going to study English every day", "explanation": "be going to + verb for plans."},
+          {"kind": "listen_type", "audio": "We're meeting our friends on Saturday."},
+          {"kind": "fill", "prompt": "If I ___ (have) more time, I'd travel more.", "answer": "had", "explanation": "Imaginary situation: if + past, would + verb."},
+          {"kind": "speak", "text": "Next year, I'm going to learn to drive."}
+        ]
+      }
+    ]
+  }
+]

@@ -1,7 +1,7 @@
 // QuizPage.tsx — Multiple-choice: pick the right meaning for each word.
 
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 
 import { api } from "../api";
 import SpeakButton from "../components/SpeakButton";
@@ -18,11 +18,14 @@ export default function QuizPage() {
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<number | null>(null); // Which option the user clicked
   const [score, setScore] = useState(0);
+  // At the end, report the score to earn XP.
+  const report = useMutation({ mutationFn: ({ correct, total }: { correct: number; total: number }) => api.quizResult(correct, total) });
 
   function restart() {
     setIndex(0);
     setPicked(null);
     setScore(0);
+    report.reset();
     refetch();
   }
 
@@ -36,6 +39,7 @@ export default function QuizPage() {
       <Card className="mx-auto max-w-md text-center">
         <h1 className="text-xl font-semibold">Your score</h1>
         <p className="mt-2 font-serif text-5xl font-semibold text-brand-600">{score}/{questions.length}</p>
+        {report.data && report.data.xp > 0 && <p className="mt-2 text-sm text-green-700 dark:text-green-400">+{report.data.xp} XP</p>}
         <Button className="mt-6" onClick={restart}>Play again</Button>
       </Card>
     );
@@ -90,6 +94,7 @@ export default function QuizPage() {
         <Button
           className="w-full"
           onClick={() => {
+            if (index + 1 === questions.length) report.mutate({ correct: score, total: questions.length }); // Last question
             setIndex(index + 1);
             setPicked(null);
           }}

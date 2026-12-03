@@ -13,6 +13,19 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap"
     />
+    <!-- Apply the saved theme BEFORE the page draws, so dark-mode users never see a
+         white flash while React loads. theme.tsx keeps it up to date afterwards. -->
+    <script>
+      try {
+        var mode = localStorage.getItem("speakup_theme") || "system";
+        var dark = mode === "dark" || (mode === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        var accent = localStorage.getItem("speakup_accent");
+        if (accent && accent !== "clay") document.documentElement.dataset.accent = accent;
+      } catch (e) {
+        document.documentElement.dataset.theme = "light";
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -15,11 +15,18 @@ Tables:
   scenarios          — role-play situations for the AI conversation partner
   conversations, conversation_messages — each chat and its messages
   tutor_conversations, tutor_messages — chats with the AI tutor agent
+  xp_events, user_badges — points, streaks and badges (Phase 5)
+  practice_texts, text_attempts — listening passages and reading articles (Phase 6)
+  writing_prompts, writing_submissions — writing practice with AI feedback (Phase 6)
+  password_reset_tokens — "forgot password" links
+  path_units, path_lessons, path_exercises — the guided learning path
+  path_attempts, lesson_completions — answers and finished lessons on the path
 """
 
 from datetime import date, datetime, timezone
 
 from sqlalchemy import JSON, Boolean, Date, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy.sql.expression import false as sql_false, true as sql_true
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -36,10 +43,19 @@ class User(Base):
     # Mapped[int] = the Python type. mapped_column(...) = column settings.
     id: Mapped[int] = mapped_column(Integer, primary_key=True)  # Unique number for each row, auto-increments
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True)  # unique: no two users share an email
-    hashed_password: Mapped[str] = mapped_column(String(255))  # NEVER the real password — only its hash
+    # NEVER the real password — only its hash. None for accounts that only use Google sign-in.
+    hashed_password: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    # Google's permanent id for this person (the "sub" claim). Unique when set.
+    google_sub: Mapped[str | None] = mapped_column(String(255), unique=True, nullable=True, index=True)
     display_name: Mapped[str] = mapped_column(String(100))
     level: Mapped[str] = mapped_column(String(2), default="A1")  # CEFR level: A1, A2, B1, B2, C1
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+    # Added in Phase 5. server_default = the value the DATABASE gives rows that already exist.
+    daily_goal_xp: Mapped[int] = mapped_column(Integer, default=30, server_default="30")
+    placement_done: Mapped[bool] = mapped_column(Boolean, default=False, server_default=sql_false())
+    show_on_leaderboard: Mapped[bool] = mapped_column(Boolean, default=True, server_default=sql_true())
+    # Goes up by 1 when the password changes, which makes all older login tokens invalid.
+    token_version: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
 
     # A Python-only shortcut: user.words gives this user's UserWord rows.
     words: Mapped[list["UserWord"]] = relationship(back_populates="user", cascade="all, delete-orphan")
@@ -248,3 +264,181 @@ class TutorMessage(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
 
     conversation: Mapped[TutorConversation] = relationship(back_populates="messages")
+
+
+# ---------------------------------------------------------------------------
+# Points, streaks and badges (Phase 5)
+# ---------------------------------------------------------------------------
+
+class XpEvent(Base):
+    """One time a user earned XP (experience points), e.g. +2 for a flashcard."""
+    __tablename__ = "xp_events"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    amount: Mapped[int] = mapped_column(Integer)
+    source: Mapped[str] = mapped_column(String(50))  # What earned it, e.g. "review", "grammar"
+    day: Mapped[date] = mapped_column(Date, index=True, default=date.today)  # For streaks and "today"
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
+class UserBadge(Base):
+    """A badge a user has earned. Which badges exist is defined in gamification.py."""
+    __tablename__ = "user_badges"
+    __table_args__ = (UniqueConstraint("user_id", "badge_key", name="uq_user_badge"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    badge_key: Mapped[str] = mapped_column(String(50))
+    earned_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
+# ---------------------------------------------------------------------------
+# Listening, reading and writing (Phase 6)
+# ---------------------------------------------------------------------------
+
+class PracticeText(Base):
+    """
+    A text with comprehension questions.
+      kind="listening" → the browser reads it aloud; the text is shown only after answering
+      kind="reading"   → an article to read
+    questions = [{"question": "...", "options": ["...", ...], "answer": 2}, ...]
+    """
+    __tablename__ = "practice_texts"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    slug: Mapped[str] = mapped_column(String(100), unique=True, index=True)
+    kind: Mapped[str] = mapped_column(String(20), index=True)
+    title: Mapped[str] = mapped_column(String(200))
+    level: Mapped[str] = mapped_column(String(2))
+    body: Mapped[str] = mapped_column(Text)
+    questions: Mapped[list] = mapped_column(JSON, default=list)
+    position: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class TextAttempt(Base):
+    __tablename__ = "text_attempts"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    text_id: Mapped[int] = mapped_column(ForeignKey("practice_texts.id", ondelete="CASCADE"), index=True)
+    correct: Mapped[int] = mapped_column(Integer)
+    total: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
+class WritingPrompt(Base):
+    __tablename__ = "writing_prompts"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    slug: Mapped[str] = mapped_column(String(100), unique=True, index=True)
+    title: Mapped[str] = mapped_column(String(200))
+    level: Mapped[str] = mapped_column(String(2))
+    prompt: Mapped[str] = mapped_column(Text)    # The task, e.g. "Describe your morning routine."
+    min_words: Mapped[int] = mapped_column(Integer)
+    max_words: Mapped[int] = mapped_column(Integer)
+    position: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class WritingSubmission(Base):
+    __tablename__ = "writing_submissions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    prompt_id: Mapped[int] = mapped_column(ForeignKey("writing_prompts.id", ondelete="CASCADE"), index=True)
+    text: Mapped[str] = mapped_column(Text)
+    feedback: Mapped[dict] = mapped_column(JSON)  # The AI's WritingFeedback, as JSON
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+    prompt: Mapped[WritingPrompt] = relationship()
+
+
+
+# ---------------------------------------------------------------------------
+# Password reset (account basics)
+# ---------------------------------------------------------------------------
+
+class PasswordResetToken(Base):
+    """One "forgot password" link. We store only a hash of the token (see security.py)."""
+    __tablename__ = "password_reset_tokens"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
+# ---------------------------------------------------------------------------
+# Guided learning path: units → lessons → exercises
+# ---------------------------------------------------------------------------
+
+class PathUnit(Base):
+    __tablename__ = "path_units"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    slug: Mapped[str] = mapped_column(String(100), unique=True, index=True)
+    title: Mapped[str] = mapped_column(String(200))
+    description: Mapped[str] = mapped_column(Text)
+    level: Mapped[str] = mapped_column(String(2))
+    position: Mapped[int] = mapped_column(Integer)
+
+    lessons: Mapped[list["PathLesson"]] = relationship(
+        back_populates="unit", cascade="all, delete-orphan", order_by="PathLesson.position"
+    )
+
+
+class PathLesson(Base):
+    __tablename__ = "path_lessons"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    unit_id: Mapped[int] = mapped_column(ForeignKey("path_units.id", ondelete="CASCADE"), index=True)
+    slug: Mapped[str] = mapped_column(String(100), unique=True, index=True)
+    title: Mapped[str] = mapped_column(String(200))
+    position: Mapped[int] = mapped_column(Integer)
+
+    unit: Mapped[PathUnit] = relationship(back_populates="lessons")
+    exercises: Mapped[list["PathExercise"]] = relationship(
+        back_populates="lesson", cascade="all, delete-orphan", order_by="PathExercise.position"
+    )
+
+
+class PathExercise(Base):
+    """
+    One step in a lesson. `kind` says how it works; `data` holds what that kind needs
+    (see lessons.py for every kind and its data). Keeping the details in one JSON
+    column means new exercise kinds don't need new database columns.
+    """
+    __tablename__ = "path_exercises"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    lesson_id: Mapped[int] = mapped_column(ForeignKey("path_lessons.id", ondelete="CASCADE"), index=True)
+    position: Mapped[int] = mapped_column(Integer)
+    kind: Mapped[str] = mapped_column(String(20))
+    data: Mapped[dict] = mapped_column(JSON)
+
+    lesson: Mapped[PathLesson] = relationship(back_populates="exercises")
+
+
+class PathAttempt(Base):
+    """Every answer on the path. The LATEST attempt per exercise decides if it's a 'mistake'."""
+    __tablename__ = "path_attempts"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    exercise_id: Mapped[int] = mapped_column(ForeignKey("path_exercises.id", ondelete="CASCADE"), index=True)
+    is_correct: Mapped[bool] = mapped_column(Boolean)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
+class LessonCompletion(Base):
+    __tablename__ = "lesson_completions"
+    __table_args__ = (UniqueConstraint("user_id", "lesson_id", name="uq_lesson_completion"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    lesson_id: Mapped[int] = mapped_column(ForeignKey("path_lessons.id", ondelete="CASCADE"), index=True)
+    best_accuracy: Mapped[int] = mapped_column(Integer)  # 0–100
+    times_completed: Mapped[int] = mapped_column(Integer, default=1)
+    last_completed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)

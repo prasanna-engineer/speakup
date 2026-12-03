@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session, selectinload
 from app import ai
 from app.database import get_db
 from app.deps import get_current_user
+from app.gamification import XP, award_xp
 from app.models import ExerciseAttempt, GrammarExercise, GrammarLesson, User
 from app.rate_limit import RateLimiter
 from app.schemas import AnswerIn, AnswerResult, LessonDetail, LessonSummary, SentenceCheck, SentenceIn
@@ -99,6 +100,15 @@ def answer_exercise(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Exercise not found")
 
     correct = is_correct(exercise, body.answer)
+    if correct:
+        # XP only the FIRST time you solve an exercise, so repeating it can't farm points.
+        solved_before = db.scalar(select(ExerciseAttempt.id).where(
+            ExerciseAttempt.user_id == user.id,
+            ExerciseAttempt.exercise_id == exercise.id,
+            ExerciseAttempt.is_correct.is_(True),
+        ).limit(1))
+        if solved_before is None:
+            award_xp(db, user, "grammar", XP["grammar_first_solve"])
     db.add(ExerciseAttempt(user_id=user.id, exercise_id=exercise.id, given_answer=body.answer, is_correct=correct))
     db.commit()
 
@@ -110,7 +120,7 @@ def answer_exercise(
 
 
 @router.post("/check", response_model=SentenceCheck)
-def check_sentence(body: SentenceIn, user: User = Depends(get_current_user)):
+def check_sentence(body: SentenceIn, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     if not ai.is_configured():
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -120,7 +130,10 @@ def check_sentence(body: SentenceIn, user: User = Depends(get_current_user)):
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "You've checked a lot of sentences. Try again in an hour.")
 
     try:
-        return ai.check_sentence(body.sentence, level=user.level)
+        result = ai.check_sentence(body.sentence, level=user.level)
     except ai.AIError as e:
         # 502 = "the service we depend on failed". The message is safe to show to the learner.
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(e)) from e
+    award_xp(db, user, "sentence_check", XP["sentence_check"])
+    db.commit()
+    return result

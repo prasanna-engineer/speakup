@@ -33,11 +33,13 @@ def get_current_user(
     if creds is None:
         raise unauthorized
 
-    user_id = decode_access_token(creds.credentials)
-    if user_id is None:
+    decoded = decode_access_token(creds.credentials)
+    if decoded is None:
         raise unauthorized
+    user_id, token_version = decoded
 
     user = db.get(User, user_id)  # Find the user by primary key
-    if user is None:
+    # If the password was changed after this token was made, the versions differ: reject it.
+    if user is None or user.token_version != token_version:
         raise unauthorized
     return user

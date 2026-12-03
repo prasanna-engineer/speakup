@@ -2,9 +2,17 @@
 @import "tailwindcss";
 
 /*
+  DARK MODE SWITCH
+  By default Tailwind's `dark:` classes follow the device setting only. We want
+  a choice (Light / Dark / Match my device), so `dark:` now means "the <html>
+  tag has data-theme="dark"". theme.tsx sets that attribute.
+*/
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
   Theme: warm and calm, inspired by Claude's look.
   - Cream backgrounds and warm greys instead of cold blue-greys
-  - A terracotta "clay" accent colour
+  - A terracotta "clay" accent colour (other accents below)
   - Serif headings, clean sans-serif body text
 
   Everything in @theme becomes a Tailwind class. Because we REPLACE the
@@ -16,7 +24,7 @@
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Source Serif 4", ui-serif, Georgia, serif;
 
-  /* Accent: clay / terracotta. Used as bg-brand-600, text-brand-700, etc. */
+  /* Accent: clay / terracotta (the default). Used as bg-brand-600, text-brand-700, etc. */
   --color-brand-50: #fbf1ec;
   --color-brand-100: #f5ded3;
   --color-brand-500: #d97757;
@@ -38,15 +46,42 @@
 }
 
 /*
-  In dark mode, the mid greys used for secondary text are too dim on dark cards,
-  so we make them lighter. Tailwind classes read these variables, so
-  text-slate-400 and text-slate-500 update everywhere automatically.
+  ACCENT COLOURS
+  Tailwind classes like bg-brand-600 read the CSS variable --color-brand-600.
+  Changing the variable on <html data-accent="..."> recolours the whole app at once.
+  Each 600 shade keeps white text readable (good contrast).
 */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-slate-400: #8f8d85;
-    --color-slate-500: #a6a39a;
-  }
+:root[data-accent="ocean"] {
+  --color-brand-50: #eef5fc;
+  --color-brand-100: #d6e7f7;
+  --color-brand-500: #3d84c6;
+  --color-brand-600: #2b6cb0;
+  --color-brand-700: #1f558c;
+}
+:root[data-accent="forest"] {
+  --color-brand-50: #eef6f0;
+  --color-brand-100: #d4eadb;
+  --color-brand-500: #3f9460;
+  --color-brand-600: #2f7a4d;
+  --color-brand-700: #24603c;
+}
+:root[data-accent="plum"] {
+  --color-brand-50: #f6f0f8;
+  --color-brand-100: #e9dbef;
+  --color-brand-500: #9a5fb0;
+  --color-brand-600: #834a98;
+  --color-brand-700: #693a7a;
+}
+
+/*
+  In dark mode, the mid greys used for secondary text are too dim on dark cards,
+  so we make them lighter. color-scheme: dark also makes scrollbars and form
+  controls (like <select>) dark.
+*/
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-slate-400: #8f8d85;
+  --color-slate-500: #a6a39a;
 }
 
 body {

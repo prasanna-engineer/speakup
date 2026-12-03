@@ -42,7 +42,10 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
 
   return (
     <div className="mx-auto mt-10 max-w-sm">
-      <h1 className="mb-1 text-center text-3xl font-semibold text-brand-600">SpeakUp</h1>
+      {/* The logo goes back to the home page */}
+      <h1 className="mb-1 text-center text-3xl font-semibold text-brand-600">
+        <Link to="/">SpeakUp</Link>
+      </h1>
       <p className="mb-6 text-center text-slate-500">Practise English a little every day.</p>
       <Card>
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -72,6 +75,11 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
             />
           </label>
 
+          {!isRegister && (
+            <p className="-mt-2 text-right text-sm">
+              <Link to="/forgot-password" className="text-brand-600 hover:underline">Forgot password?</Link>
+            </p>
+          )}
           <ErrorText error={error} />
           <Button type="submit" disabled={busy} className="w-full">
             {busy ? "Please wait…" : isRegister ? "Create account" : "Log in"}

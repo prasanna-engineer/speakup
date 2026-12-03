@@ -2,11 +2,17 @@
 // (Free, no backend needed. Later we can switch to AWS Polly for better voices.)
 
 // `export` so other files (like the conversation page) can speak text without a button.
-export function speak(text: string) {
-  if (!("speechSynthesis" in window)) return; // Very old browsers: just stay silent
+// onEnd (optional) runs when the voice has finished, so voice chat can listen again.
+export function speak(text: string, onEnd?: () => void) {
+  if (!("speechSynthesis" in window)) {
+    onEnd?.();
+    return;
+  }
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = "en-US";
   utterance.rate = 0.9; // A little slower than normal, easier for learners
+  utterance.onend = () => onEnd?.();
+  utterance.onerror = () => onEnd?.();
   speechSynthesis.cancel(); // Stop anything already speaking
   speechSynthesis.speak(utterance);
 }

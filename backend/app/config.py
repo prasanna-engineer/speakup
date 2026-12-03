@@ -21,7 +21,18 @@ class Settings(BaseSettings):
     ai_provider: str = ""                # "anthropic" or "bedrock"
     ai_model: str = "claude-opus-5-5"    # Which Claude model to use
     anthropic_api_key: str = ""          # Only for ai_provider=anthropic
+    gemini_api_key: str = ""             # Only for ai_provider=gemini (free key from aistudio.google.com)
+    gemini_model: str = "gemini-3.5-flash-lite"  # Which Gemini model to use
     aws_region: str = "us-east-1"        # Only for ai_provider=bedrock
+
+    # Emails (password reset). "console" = print emails to the server log (for development).
+    # Later, on AWS, this becomes "ses" (Amazon Simple Email Service).
+    email_backend: str = "console"
+    email_from: str = "SpeakUp <no-reply@speakup.local>"
+    frontend_url: str = "http://localhost:5173"  # Used to build links in emails
+
+    # Sign in with Google. Leave empty to turn the Google button off.
+    google_client_id: str = ""
 
     # Tells pydantic to also read the .env file
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")

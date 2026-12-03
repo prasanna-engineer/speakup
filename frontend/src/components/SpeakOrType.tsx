@@ -6,7 +6,7 @@
 //   autoSubmitSpeech true  → send as soon as you finish speaking (read-aloud)
 //                    false → put the words in the box so you can check them first (chat)
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import { useSpeechRecognition } from "../hooks/useSpeechRecognition";
 import { Button, ErrorText } from "./ui";
@@ -17,6 +17,8 @@ type Props = {
   autoSubmitSpeech?: boolean;
   placeholder?: string;
   submitLabel?: string;
+  // Each new value (e.g. a counter) makes the microphone start listening. Used by voice chat.
+  startSignal?: number;
 };
 
 export default function SpeakOrType({
@@ -25,6 +27,7 @@ export default function SpeakOrType({
   autoSubmitSpeech = false,
   placeholder = "Type here…",
   submitLabel = "Send",
+  startSignal,
 }: Props) {
   const [text, setText] = useState("");
 
@@ -35,6 +38,12 @@ export default function SpeakOrType({
       else setText((prev) => (prev ? `${prev} ${heard}` : heard));
     },
   });
+
+  useEffect(() => {
+    if (startSignal && speech.supported && !disabled) speech.start();
+    // Only when the signal changes; speech and disabled are read fresh inside start().
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startSignal]);
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();

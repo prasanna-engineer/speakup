@@ -1,0 +1,14 @@
+[
+  {"level": "A1", "question": "She ___ a teacher.", "options": ["am", "is", "are", "be"], "answer": 1},
+  {"level": "A1", "question": "I ___ coffee every morning.", "options": ["drinks", "drinking", "drink", "am drink"], "answer": 2},
+  {"level": "A1", "question": "What is the opposite of 'cheap'?", "options": ["expensive", "small", "fast", "early"], "answer": 0},
+  {"level": "A2", "question": "Yesterday we ___ to the cinema.", "options": ["go", "went", "gone", "goes"], "answer": 1},
+  {"level": "A2", "question": "This bag is ___ than that one.", "options": ["more heavy", "heavyer", "heavier", "most heavy"], "answer": 2},
+  {"level": "A2", "question": "I'm looking forward ___ you.", "options": ["to see", "to seeing", "see", "seeing to"], "answer": 1},
+  {"level": "B1", "question": "I have lived here ___ 2019.", "options": ["for", "since", "from", "during"], "answer": 1},
+  {"level": "B1", "question": "If it rains tomorrow, we ___ at home.", "options": ["stay", "would stay", "will stay", "stayed"], "answer": 2},
+  {"level": "B1", "question": "The meeting was ___ until next week because the manager was ill.", "options": ["put off", "put on", "put up", "put out"], "answer": 0},
+  {"level": "B2", "question": "If I ___ about the problem earlier, I would have helped.", "options": ["knew", "had known", "have known", "would know"], "answer": 1},
+  {"level": "B2", "question": "By the time we arrived, the film ___.", "options": ["already started", "has already started", "had already started", "was already start"], "answer": 2},
+  {"level": "B2", "question": "Her explanation was so ___ that everyone understood it immediately.", "options": ["ambiguous", "lucid", "reluctant", "tedious"], "answer": 1}
+]

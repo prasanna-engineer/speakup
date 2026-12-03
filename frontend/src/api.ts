@@ -3,7 +3,17 @@
 // The TypeScript "types" below describe the JSON the backend sends.
 // They match the Pydantic schemas in backend/app/schemas.py.
 
-export type User = { id: number; email: string; display_name: string; level: string };
+export type Level = "A1" | "A2" | "B1" | "B2" | "C1";
+export type User = {
+  id: number;
+  email: string;
+  display_name: string;
+  level: Level;
+  daily_goal_xp: number;
+  placement_done: boolean;
+  show_on_leaderboard: boolean;
+};
+export type ProfileUpdate = Partial<Pick<User, "display_name" | "level" | "daily_goal_xp" | "show_on_leaderboard">>;
 export type TokenResponse = { access_token: string; token_type: string; user: User };
 
 export type Word = {
@@ -74,6 +84,14 @@ export const api = {
   login: (email: string, password: string) =>
     request<TokenResponse>("/auth/login", { method: "POST", body: { email, password } }),
   me: () => request<User>("/auth/me"),
+  updateMe: (changes: ProfileUpdate) => request<User>("/auth/me", { method: "PATCH", body: changes }),
+  deleteMe: (password: string) => request<{ message: string }>("/auth/me", { method: "DELETE", body: { password } }),
+  changePassword: (current_password: string, new_password: string) =>
+    request<TokenResponse>("/auth/change-password", { method: "POST", body: { current_password, new_password } }),
+  forgotPassword: (email: string) =>
+    request<{ message: string }>("/auth/forgot-password", { method: "POST", body: { email } }),
+  resetPassword: (token: string, new_password: string) =>
+    request<{ message: string }>("/auth/reset-password", { method: "POST", body: { token, new_password } }),
 
   topics: () => request<Topic[]>("/vocabulary/topics"),
   words: (topic?: string) =>
@@ -85,6 +103,8 @@ export const api = {
   stats: () => request<Stats>("/vocabulary/stats"),
   quiz: (topic?: string) =>
     request<QuizQuestion[]>(`/vocabulary/quiz${topic ? `?topic=${encodeURIComponent(topic)}` : ""}`),
+  quizResult: (correct: number, total: number) =>
+    request<{ xp: number }>("/vocabulary/quiz/result", { method: "POST", body: { correct, total } }),
 };
 
 // ---------- Grammar (Phase 3) ----------
@@ -180,4 +200,95 @@ export const tutorApi = {
   conversation: () => request<TutorConversation>("/tutor/conversation"),
   send: (content: string) => request<TutorConversation>("/tutor/messages", { method: "POST", body: { content } }),
   newChat: () => request<TutorConversation>("/tutor/new", { method: "POST" }),
+};
+
+// ---------- Progress: XP, streaks, badges (Phase 5) ----------
+
+export type Badge = { key: string; name: string; emoji: string; description: string; earned_at: string | null };
+export type ProgressSummary = {
+  total_xp: number;
+  today_xp: number;
+  week_xp: number;
+  daily_goal_xp: number;
+  streak: number;
+  badges: Badge[];
+  new_badges: Badge[];
+};
+export type Leaderboard = {
+  week_start: string;
+  rows: { rank: number; display_name: string; xp: number; is_me: boolean }[];
+  my_rank: number | null;
+};
+
+export const progressApi = {
+  summary: () => request<ProgressSummary>("/progress/summary"),
+  leaderboard: () => request<Leaderboard>("/progress/leaderboard"),
+};
+
+// ---------- Listening and reading (Phase 6) ----------
+
+export type TextKind = "listening" | "reading";
+export type TextSummary = { slug: string; kind: TextKind; title: string; level: string; question_count: number; best_correct: number | null };
+export type DictionaryWord = { id: number; word: string; meaning: string; in_deck: boolean };
+export type TextDetail = {
+  slug: string;
+  kind: TextKind;
+  title: string;
+  level: string;
+  body: string;
+  questions: { question: string; options: string[] }[];
+  dictionary_words: DictionaryWord[];
+};
+export type TextResult = { correct: number; total: number; results: boolean[]; correct_answers: number[]; xp: number };
+export type DictationResult = { score: number; words: WordResult[]; sentence: string; xp: number };
+
+export const practiceApi = {
+  texts: (kind: TextKind) => request<TextSummary[]>(`/practice/texts?kind=${kind}`),
+  text: (slug: string) => request<TextDetail>(`/practice/texts/${encodeURIComponent(slug)}`),
+  answer: (slug: string, answers: number[]) =>
+    request<TextResult>(`/practice/texts/${encodeURIComponent(slug)}/answers`, { method: "POST", body: { answers } }),
+  dictationIds: () => request<number[]>("/practice/dictation"),
+  dictationAudio: (id: number) => request<{ id: number; level: string; text: string }>(`/practice/dictation/${id}/audio-text`),
+  dictation: (id: number, typed: string) =>
+    request<DictationResult>(`/practice/dictation/${id}`, { method: "POST", body: { typed } }),
+};
+
+// ---------- Writing (Phase 6) ----------
+
+export type WritingPrompt = { slug: string; title: string; level: string; prompt: string; min_words: number; max_words: number };
+export type WritingFeedback = {
+  cefr_estimate: string;
+  score: number;
+  summary: string;
+  task_achieved: boolean;
+  strengths: string[];
+  corrections: { original: string; better: string; explanation: string }[];
+  improved_version: string;
+  vocabulary_tips: string[];
+};
+export type WritingSubmission = {
+  id: number;
+  prompt_slug: string;
+  prompt_title: string;
+  text: string;
+  feedback: WritingFeedback;
+  created_at: string;
+  xp: number;
+};
+
+export const writingApi = {
+  prompts: () => request<WritingPrompt[]>("/writing/prompts"),
+  prompt: (slug: string) => request<WritingPrompt>(`/writing/prompts/${encodeURIComponent(slug)}`),
+  submit: (slug: string, text: string) =>
+    request<WritingSubmission>(`/writing/prompts/${encodeURIComponent(slug)}/submit`, { method: "POST", body: { text } }),
+  submissions: () => request<WritingSubmission[]>("/writing/submissions"),
+};
+
+// ---------- Placement test ----------
+
+export const placementApi = {
+  questions: () => request<{ question: string; options: string[] }[]>("/placement/questions"),
+  submit: (answers: number[]) =>
+    request<{ level: Level; correct: number; total: number }>("/placement/submit", { method: "POST", body: { answers } }),
+  skip: () => request<User>("/placement/skip", { method: "POST" }),
 };

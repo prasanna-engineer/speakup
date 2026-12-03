@@ -6,7 +6,7 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { api, tokenStore, type User } from "./api";
+import { api, ApiError, tokenStore, type User } from "./api";
 
 type AuthValue = {
   user: User | null; // null = not logged in
@@ -14,6 +14,7 @@ type AuthValue = {
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string, name: string) => Promise<void>;
   logout: () => void;
+  setUser: (user: User) => void; // Replace the stored user after a profile change
 };
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -34,7 +35,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     api
       .me()
       .then(setUser)
-      .catch(() => tokenStore.clear()) // Token expired or invalid → forget it
+      // Forget the token ONLY if the server says it's invalid (401). If the server is just
+      // restarting or the internet dropped, keep it, so a refresh logs you straight back in.
+      .catch((err) => {
+        if (err instanceof ApiError && err.status === 401) tokenStore.clear();
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -57,7 +62,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, setUser }}>{children}</AuthContext.Provider>
   );
 }
 

@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 from app import ai
 from app.database import get_db
 from app.deps import get_current_user
+from app.gamification import XP, award_xp
 from app.models import Conversation, ConversationMessage, ReadAloudAttempt, ReadAloudSentence, Scenario, User
 from app.pronunciation import score_attempt
 from app.rate_limit import RateLimiter
@@ -77,6 +78,7 @@ def read_aloud_attempt(
 
     score, words = score_attempt(sentence.text, body.transcript)
     db.add(ReadAloudAttempt(user_id=user.id, sentence_id=sentence.id, transcript=body.transcript, score=score))
+    award_xp(db, user, "read_aloud", score // 20)  # 0–5 XP: a better reading earns more
     db.commit()
 
     best = db.scalar(
@@ -211,5 +213,6 @@ def finish_conversation(conversation_id: int, db: Session = Depends(get_db), use
 
     conv.feedback = feedback.model_dump()  # Store as JSON in the database
     conv.finished_at = datetime.now(timezone.utc)
+    award_xp(db, user, "conversation", XP["conversation"])
     db.commit()
     return _to_out(conv)

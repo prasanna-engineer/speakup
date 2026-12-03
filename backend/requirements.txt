@@ -6,8 +6,11 @@ psycopg[binary]==3.2.6        # Driver: the "cable" between Python and PostgreSQ
 pydantic-settings==2.8.1      # Reads settings from the .env file
 pyjwt==2.10.1                 # Creates and checks login tokens (JWT)
 bcrypt==4.3.0                 # Hashes passwords so we never store them as plain text
+alembic==1.15.2               # Database migrations: safely change tables without losing data
 anthropic[bedrock]==2.16.0    # Official SDK for Claude (AI grammar checker), plus AWS Bedrock support
 
 # Testing
 pytest==8.3.5
 httpx==0.28.1                 # Used by FastAPI's TestClient to call our API inside tests
+google-auth==2.63.2            # Checks 'Sign in with Google' tokens are really from Google
+requests==2.32.3                # Used by google-auth to fetch Google's public keys

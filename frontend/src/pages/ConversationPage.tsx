@@ -6,6 +6,7 @@ import { Link, useParams } from "react-router-dom";
 
 import { speakingApi, type Conversation, type ConversationFeedback } from "../api";
 import SpeakButton, { speak } from "../components/SpeakButton";
+import { loadVoiceChat, saveVoiceChat } from "../voiceSetting";
 import SpeakOrType from "../components/SpeakOrType";
 import { Button, Card, ErrorText } from "../components/ui";
 
@@ -24,6 +25,14 @@ export default function ConversationPage() {
   const id = Number(useParams().id);
   const queryClient = useQueryClient();
   const [autoSpeak, setAutoSpeak] = useState(loadAutoSpeak);
+  // Voice chat: you speak and it sends; the reply is read aloud, then the mic opens again.
+  const [voice, setVoice] = useState(loadVoiceChat);
+  const [listenSignal, setListenSignal] = useState(0);
+  function toggleVoice() {
+    const next = !voice;
+    setVoice(next);
+    saveVoiceChat(next);
+  }
   const bottomRef = useRef<HTMLDivElement>(null);
 
   const { data: conv, isLoading, error } = useQuery({
@@ -38,7 +47,9 @@ export default function ConversationPage() {
     mutationFn: (text: string) => speakingApi.send(id, text),
     onSuccess: (c) => {
       updateCache(c);
-      if (autoSpeak) speak(c.messages[c.messages.length - 1].content); // Read the AI's reply aloud
+      const reply = c.messages[c.messages.length - 1].content;
+      if (voice) speak(reply, () => setListenSignal((n) => n + 1)); // Voice chat: read it, then listen again
+      else if (autoSpeak) speak(reply); // Read the AI's reply aloud
     },
   });
   const finish = useMutation({ mutationFn: () => speakingApi.finish(id), onSuccess: updateCache });
@@ -110,15 +121,31 @@ export default function ConversationPage() {
       ) : (
         <div className="space-y-3">
           {conv.turns_left > 0 ? (
-            <SpeakOrType disabled={busy} placeholder="Say or type your reply" onSubmit={(text) => send.mutate(text)} />
+            <SpeakOrType
+              disabled={busy}
+              placeholder="Say or type your reply"
+              autoSubmitSpeech={voice}
+              startSignal={listenSignal}
+              onSubmit={(text) => send.mutate(text)}
+            />
           ) : (
             <p className="text-sm text-slate-500">That's the end of this conversation. Click Finish to get your feedback.</p>
           )}
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <label className="flex items-center gap-2 text-sm text-slate-500">
-              <input type="checkbox" checked={autoSpeak} onChange={toggleAutoSpeak} className="accent-brand-600" />
-              Read replies aloud
-            </label>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={toggleVoice}
+                aria-pressed={voice}
+                className={`rounded-full border px-3 py-1 text-sm ${voice ? "border-brand-600 bg-brand-600 text-white" : "border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-900"}`}
+              >
+                🎙 Voice chat {voice ? "on" : "off"}
+              </button>
+              <label className="flex items-center gap-2 text-sm text-slate-500">
+                <input type="checkbox" checked={autoSpeak} onChange={toggleAutoSpeak} className="accent-brand-600" />
+                Read replies aloud
+              </label>
+            </div>
             <span className="text-xs text-slate-400">{conv.turns_left} replies left</span>
             <Button variant="secondary" disabled={busy || userTurns === 0} onClick={() => finish.mutate()}>
               {finish.isPending ? "Getting feedback…" : "Finish & get feedback"}

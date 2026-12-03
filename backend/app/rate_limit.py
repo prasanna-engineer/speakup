@@ -38,3 +38,39 @@ class RateLimiter:
         """Used by tests to start fresh."""
         with self._lock:
             self._calls.clear()
+
+
+class LoginThrottle:
+    """
+    Slows down password guessing. Counts FAILED logins per key (we use email + IP address).
+    After `max_failures` failures within `window_seconds`, that key is blocked until the
+    oldest failure is older than the window. A successful login clears the count.
+    """
+
+    def __init__(self, max_failures: int = 5, window_seconds: float = 15 * 60):
+        self.max_failures = max_failures
+        self.window = window_seconds
+        self._failures: dict[str, deque[float]] = defaultdict(deque)
+        self._lock = Lock()
+
+    def _trim(self, key: str, now: float) -> deque[float]:
+        failures = self._failures[key]
+        while failures and now - failures[0] > self.window:
+            failures.popleft()
+        return failures
+
+    def is_blocked(self, key: str) -> bool:
+        with self._lock:
+            return len(self._trim(key, time.monotonic())) >= self.max_failures
+
+    def record_failure(self, key: str) -> None:
+        with self._lock:
+            self._trim(key, time.monotonic()).append(time.monotonic())
+
+    def reset(self, key: str | None = None) -> None:
+        """Clear one key (after a successful login), or everything (in tests)."""
+        with self._lock:
+            if key is None:
+                self._failures.clear()
+            else:
+                self._failures.pop(key, None)

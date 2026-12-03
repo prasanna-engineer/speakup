@@ -33,6 +33,8 @@ speakup/
 ├── backend/                ← Python
 │   ├── requirements.txt    Libraries we use
 │   ├── .env                Your secrets (NOT on GitHub)
+│   ├── alembic.ini         Settings for Alembic (database migrations)
+│   ├── migrations/         Step-by-step history of the database tables (section 11)
 │   ├── app/
 │   │   ├── main.py         Starts the server, plugs in the routers
 │   │   ├── config.py       Reads settings from .env
@@ -45,15 +47,20 @@ speakup/
 │   │   ├── pronunciation.py  Scores a read-aloud attempt word by word
 │   │   ├── ai.py           Everything that talks to Claude (incl. the tutor's agent loop)
 │   │   ├── tutor_tools.py  The tools the AI tutor is allowed to use
+│   │   ├── gamification.py XP, streaks and badge rules
 │   │   ├── rate_limit.py   Limits how often each user can call the AI
 │   │   ├── seed.py         Loads all starter content
-│   │   ├── seed_data/      words, grammar lessons, read-aloud sentences, scenarios (JSON)
+│   │   ├── seed_data/      all starter content as JSON (words, lessons, texts, prompts, placement test)
 │   │   └── routers/
-│   │       ├── auth.py        /register, /login, /me
+│   │       ├── auth.py        /register, /login, /me (and PATCH /me for the profile)
 │   │       ├── vocabulary.py  topics, words, review, quiz, stats
 │   │       ├── grammar.py     lessons, exercise answers, AI check
 │   │       ├── speaking.py    read-aloud scoring, AI conversations
-│   │       └── tutor.py       chat with the AI tutor agent
+│   │       ├── tutor.py       chat with the AI tutor agent
+│   │       ├── progress.py    XP summary, badges, weekly leaderboard
+│   │       ├── practice.py    listening, reading, dictation
+│   │       ├── writing.py     writing tasks with AI feedback
+│   │       └── placement.py   the placement test
 │   └── tests/              Automatic checks (pytest)
 └── frontend/               ← React
     ├── index.html          The one HTML page
@@ -64,7 +71,7 @@ speakup/
         ├── api.ts          All calls to the backend
         ├── auth.tsx        Remembers who is logged in
         ├── hooks/          Custom hooks (useSpeechRecognition: voice → text)
-        ├── components/     Reusable pieces (Button, Card, SpeakButton, SpeakOrType)
+        ├── components/     Reusable pieces (Button, Card, SpeakButton, SpeakOrType, TextList, BadgeToast)
         └── pages/          One file per screen
 ```
 
@@ -91,6 +98,9 @@ speakup/
 16. The conversation part of `ai.py`: multi-turn chat history and a system prompt that sets a role (section 9).
 17. `tutor_tools.py`, then `run_tutor` in `ai.py`, then `routers/tutor.py`: how an AI agent works (section 10).
 18. `tests/test_tutor.py`: testing an agent with a scripted fake Claude.
+19. `migrations/env.py` and `migrations/versions/`: how the database changes over time (section 11).
+20. `gamification.py`, then `routers/progress.py`: XP, streaks and badges (section 12).
+21. `routers/placement.py`: `level_from_answers` is pure logic, tested in `tests/test_practice.py`.
 
 ### Frontend (React)
 1. `index.html` → `main.tsx`: how React starts.
@@ -109,6 +119,11 @@ speakup/
 14. `pages/ReadAloudPage.tsx` and `pages/ConversationPage.tsx`: putting it together; `setQueryData` updates the cache directly from a server reply.
 15. `components/Markdown.tsx`: safely showing text from an AI (no `innerHTML`, only links to our own pages).
 16. `pages/TutorPage.tsx`: reading `?ask=` from the URL with `useSearchParams`.
+17. `main.tsx` (the `MutationCache`) + `components/BadgeToast.tsx`: one rule that refreshes XP after any change, and a pop-up that watches cached data.
+18. `pages/TextPage.tsx`: one page used for both listening and reading (a `kind` prop), and turning dictionary words into buttons.
+19. `pages/WritingTaskPage.tsx`: saving a draft in `localStorage` (safely, with try/catch).
+20. `pages/LandingPage.tsx` + the top of `App()` in `App.tsx`: one address (`/`) showing different pages for visitors and logged-in users. The landing page is pure layout: arrays of content mapped into cards, and responsive grids (`sm:`, `md:`, `lg:`).
+21. `theme.tsx` + `index.css` + the small script in `index.html`: themes with CSS variables. `dark:` classes follow `<html data-theme="dark">`, and accent colours swap the `--color-brand-*` variables. The script in `index.html` applies the saved theme before React loads, so there's no white flash.
 
 ---
 
@@ -263,6 +278,41 @@ You: "What should I study today?"
 ### More exercises
 11. Add a tool `get_due_words` that lists the words due for review today. Add it to `TOOL_DEFINITIONS` and `TOOLS`, then write a test.
 12. Make the tutor's "🛠 used tools" line clickable, to show the tool results. (Hint: the results are already in `api_messages`.)
+
+---
+
+## 11. Database migrations (Alembic)
+
+`Base.metadata.create_all()` can create **new** tables, but it can't change existing ones. When Phase 5 added `daily_goal_xp` to `users`, we needed a **migration**: a small script that changes the database step by step, without losing data.
+
+- `migrations/versions/0001_...py`: every table up to Phase 4.5
+- `migrations/versions/0002_...py`: adds the XP, badge, listening/reading and writing tables, plus 3 new `users` columns
+
+`server_default` in `models.py` matters here: it's the value the **database** gives rows that already exist (your old users got `daily_goal_xp = 30`).
+
+```bash
+alembic current            # Which migration is my database on?
+alembic upgrade head       # Apply everything that's missing
+alembic downgrade -1       # Undo the last migration (careful: can delete data!)
+```
+
+Tests still use `create_all()` on a fresh in-memory database, which is fine because it starts empty every time.
+
+---
+
+## 12. XP, streaks and badges
+
+- **XP** is saved as rows in `xp_events` (amount, source, day). "Today", "this week" and "total" are just `SUM`s over those rows.
+- **Streak**: count back from today, day by day, while there's at least one XP event that day (`current_streak` in `gamification.py`).
+- **No farming:** grammar exercises and listening/reading texts give XP only the *first* time.
+- **Badges** are rules in code (`BADGES`). Each is a small `lambda` that looks at your `Stats`. When you load your progress, newly earned badges are saved with the time you earned them, and `new_badges` tells the app to celebrate.
+- **Leaderboard**: XP since Monday, only for people who chose to be shown, and only display names (never emails).
+- **One refresh rule for the whole app:** `main.tsx` refreshes the progress after *any* successful change, so the streak and XP update everywhere.
+
+### More exercises
+13. Add a badge "Night owl 🦉: practise after 10 pm". (Hint: `XpEvent.created_at`.)
+14. Show a small "+2 XP" after each flashcard on the Review page.
+15. Add a fifth reading article to `practice_texts.json` and run `python -m app.seed`.
 
 ---
 

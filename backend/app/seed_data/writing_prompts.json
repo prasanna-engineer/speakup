@@ -1,0 +1,14 @@
+[
+  {"slug": "introduce-yourself", "title": "Introduce yourself", "level": "A1", "position": 1, "min_words": 30, "max_words": 80,
+   "prompt": "Write a short message to a new online friend. Say your name, where you live, what you do, and one thing you like doing in your free time."},
+  {"slug": "my-daily-routine", "title": "My daily routine", "level": "A1", "position": 2, "min_words": 40, "max_words": 100,
+   "prompt": "Describe a normal day in your life, from the morning to the evening. Use words like 'first', 'then', 'after that' and 'finally'."},
+  {"slug": "a-great-trip", "title": "A great trip", "level": "A2", "position": 3, "min_words": 60, "max_words": 120,
+   "prompt": "Write about a trip or holiday you enjoyed. Where did you go, who did you go with, what did you do, and why did you like it?"},
+  {"slug": "email-to-manager", "title": "Email to your manager", "level": "B1", "position": 4, "min_words": 80, "max_words": 150,
+   "prompt": "You need to leave work early next Friday for a family reason. Write a polite email to your manager: explain the situation, suggest how your work will be covered, and thank them."},
+  {"slug": "online-learning-opinion", "title": "Online or classroom learning?", "level": "B1", "position": 5, "min_words": 100, "max_words": 180,
+   "prompt": "Is it better to learn a language online or in a classroom? Give your opinion with at least two reasons and an example from your own experience."},
+  {"slug": "city-problem", "title": "A problem in your city", "level": "B2", "position": 6, "min_words": 150, "max_words": 250,
+   "prompt": "Describe one problem in your town or city (for example traffic, housing or pollution). Explain why it is a problem and suggest two realistic solutions."}
+]

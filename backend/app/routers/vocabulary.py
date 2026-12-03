@@ -19,10 +19,12 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.database import get_db
+from app.gamification import XP, award_xp
 from app.deps import get_current_user
 from app.models import User, UserWord, Word
 from app.schemas import (
     QuizQuestion,
+    QuizResultIn,
     ReviewCard,
     ReviewIn,
     ReviewResult,
@@ -30,6 +32,7 @@ from app.schemas import (
     TopicOut,
     WordOut,
     WordWithStatus,
+    XpAwarded,
 )
 from app.srs import SrsState, review
 
@@ -144,8 +147,10 @@ def submit_review(
     uw.last_reviewed_at = datetime.now(timezone.utc)
     if body.quality >= 3:
         uw.times_correct += 1
+        award_xp(db, user, "review", XP["review_good"])
     else:
         uw.times_wrong += 1
+        award_xp(db, user, "review", XP["review_again"])
     db.commit()  # SQLAlchemy notices which fields changed and UPDATEs only those
 
     return ReviewResult(
@@ -196,3 +201,12 @@ def quiz(
             QuizQuestion(word_id=w.id, word=w.word, options=options, answer_index=options.index(w.meaning))
         )
     return questions
+
+
+@router.post("/quiz/result", response_model=XpAwarded)
+def quiz_result(body: QuizResultIn, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    """The quiz is marked in the browser; at the end it reports the score here to earn XP."""
+    correct = min(body.correct, body.total)  # Can't get more right than there were questions
+    xp = award_xp(db, user, "quiz", correct * XP["quiz_correct"])
+    db.commit()
+    return XpAwarded(xp=xp)

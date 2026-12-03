@@ -1,0 +1,106 @@
+[
+  {
+    "slug": "listening-new-neighbour",
+    "kind": "listening",
+    "title": "Meeting a new neighbour",
+    "level": "A1",
+    "position": 1,
+    "body": "Hi, I'm Maria. I live in the flat next to you. I moved here last week from Spain. I work at the hospital near the station. I'm a nurse. I usually start work at seven o'clock in the morning, so I go to bed early. I love cooking. Come for dinner on Saturday!",
+    "questions": [
+      {"question": "Where is Maria from?", "options": ["Italy", "Spain", "Portugal", "Mexico"], "answer": 1},
+      {"question": "What is her job?", "options": ["A teacher", "A doctor", "A nurse", "A cook"], "answer": 2},
+      {"question": "When does she invite you for dinner?", "options": ["On Friday", "On Saturday", "On Sunday", "Tonight"], "answer": 1}
+    ]
+  },
+  {
+    "slug": "listening-train-announcement",
+    "kind": "listening",
+    "title": "At the train station",
+    "level": "A2",
+    "position": 2,
+    "body": "Good afternoon. This is an announcement for passengers travelling to Manchester. The three fifteen train to Manchester is delayed by twenty minutes because of a problem with the signals. It will now leave from platform four, not platform two. We are sorry for the delay. Hot drinks are available in the waiting room.",
+    "questions": [
+      {"question": "How late is the train?", "options": ["Fifteen minutes", "Twenty minutes", "Thirty minutes", "One hour"], "answer": 1},
+      {"question": "Why is it late?", "options": ["Bad weather", "A problem with the signals", "No driver", "Too many passengers"], "answer": 1},
+      {"question": "Which platform will it leave from?", "options": ["Platform two", "Platform three", "Platform four", "Platform fifteen"], "answer": 2}
+    ]
+  },
+  {
+    "slug": "listening-job-voicemail",
+    "kind": "listening",
+    "title": "A voicemail about a job",
+    "level": "B1",
+    "position": 3,
+    "body": "Hello, this is Daniel from Brightway Marketing. Thank you for sending us your application for the assistant role. We were really impressed by your experience, and we'd like to invite you to an interview next Tuesday at ten thirty. It should take about an hour. Please bring a copy of your passport and a short example of your writing. Could you call me back to confirm? My number is on our website. Thanks, and have a good day.",
+    "questions": [
+      {"question": "Why is Daniel calling?", "options": ["To offer the job", "To invite the person to an interview", "To say the job is filled", "To ask for a reference"], "answer": 1},
+      {"question": "What should the person bring?", "options": ["A passport and a writing example", "A CV and a photo", "A laptop", "Two references"], "answer": 0},
+      {"question": "What does Daniel want the person to do?", "options": ["Send an email", "Visit the website", "Call him back to confirm", "Arrive at ten o'clock"], "answer": 2}
+    ]
+  },
+  {
+    "slug": "listening-remote-work",
+    "kind": "listening",
+    "title": "Is working from home better?",
+    "level": "B2",
+    "position": 4,
+    "body": "Since the pandemic, millions of people have started working from home at least part of the week. Supporters say it saves time and money on commuting and gives people more control over their day. However, critics point out that new employees often find it harder to learn from experienced colleagues when everyone is in different places. Many companies are now choosing a hybrid model, where staff spend two or three days in the office and the rest at home, hoping to get the advantages of both.",
+    "questions": [
+      {"question": "What advantage of working from home is mentioned?", "options": ["Higher salaries", "Saving time and money on commuting", "Fewer meetings", "Better health insurance"], "answer": 1},
+      {"question": "Who may find remote work harder, according to critics?", "options": ["Managers", "New employees", "Parents", "Older workers"], "answer": 1},
+      {"question": "What is a hybrid model?", "options": ["Working only at home", "Working only in the office", "Some days in the office, some at home", "Working at night"], "answer": 2}
+    ]
+  },
+  {
+    "slug": "reading-my-weekend",
+    "kind": "reading",
+    "title": "My weekend",
+    "level": "A1",
+    "position": 1,
+    "body": "On Saturday morning I usually sleep late. Then I have breakfast with my sister. We eat eggs and toast and drink coffee.\n\nIn the afternoon I go to the grocery shop near my house. I buy fruit, bread and milk for the week. After that, I clean my flat. Cleaning is not my favourite chore, but I like a tidy home.\n\nOn Sunday I meet my friends in the park. We walk, talk and sometimes play football. In the evening I prepare for my week and go to bed early.",
+    "questions": [
+      {"question": "Who does the writer have breakfast with?", "options": ["Their mother", "Their sister", "Their friends", "Alone"], "answer": 1},
+      {"question": "What does the writer do on Saturday afternoon?", "options": ["Plays football", "Goes shopping and cleans", "Visits family", "Watches films"], "answer": 1},
+      {"question": "Where does the writer meet friends on Sunday?", "options": ["At a café", "At home", "In the park", "At the cinema"], "answer": 2}
+    ]
+  },
+  {
+    "slug": "reading-travel-tips",
+    "kind": "reading",
+    "title": "Five tips for your first trip abroad",
+    "level": "A2",
+    "position": 2,
+    "body": "Travelling abroad for the first time is exciting, but it can also make you nervous. Here are five simple tips.\n\nFirst, check your passport. It must be valid for your whole trip, and some countries need six more months.\n\nSecond, don't pack too much. Heavy luggage is difficult on trains and stairs.\n\nThird, make a reservation for your first night. After a long journey, you don't want to look for a hotel.\n\nFourth, learn a few words of the local language, like 'hello', 'please' and 'thank you'. People are usually very happy when you try.\n\nFinally, expect a delay or two. Relax, buy a coffee, and enjoy the adventure.",
+    "questions": [
+      {"question": "Why shouldn't you pack too much?", "options": ["It's expensive", "Heavy luggage is difficult to carry", "Airports don't allow it", "You will lose it"], "answer": 1},
+      {"question": "What should you book before you go?", "options": ["Your first night", "Every restaurant", "A tour guide", "A rental car"], "answer": 0},
+      {"question": "What does the writer say about delays?", "options": ["They never happen", "Complain to the company", "Expect them and relax", "Always take a taxi"], "answer": 2}
+    ]
+  },
+  {
+    "slug": "reading-learning-habits",
+    "kind": "reading",
+    "title": "Why short daily practice works",
+    "level": "B1",
+    "position": 3,
+    "body": "Many language learners study for three hours on a Sunday and then do nothing for the rest of the week. Although this feels productive, research suggests it is not the most effective way to learn.\n\nOur brains remember information better when we see it several times, with gaps in between. This is called spaced repetition. Each time you remember a word just before you forget it, the memory becomes stronger and lasts longer.\n\nThat's why fifteen minutes every day is usually better than a long session once a week. It is also easier to build a habit: if you always practise at the same time, for example during your commute, it soon becomes part of your routine, and you need less willpower to continue.",
+    "questions": [
+      {"question": "What is spaced repetition?", "options": ["Studying for many hours at once", "Seeing information several times with gaps in between", "Repeating words very quickly", "Studying only on Sundays"], "answer": 1},
+      {"question": "According to the text, what is usually better?", "options": ["Three hours once a week", "Fifteen minutes every day", "No practice at weekends", "Studying only grammar"], "answer": 1},
+      {"question": "Why does practising at the same time help?", "options": ["It is cheaper", "It becomes a habit and needs less willpower", "Teachers prefer it", "You learn more words each day"], "answer": 1}
+    ]
+  },
+  {
+    "slug": "reading-four-day-week",
+    "kind": "reading",
+    "title": "The four-day working week",
+    "level": "B2",
+    "position": 4,
+    "body": "Several countries have recently tested a four-day working week, in which employees work fewer hours for the same salary. The results have surprised many sceptics.\n\nIn a number of trials, companies reported that productivity stayed the same or even improved, while staff said they felt less stressed and took fewer sick days. Some businesses also found it easier to attract and keep talented workers.\n\nHowever, the idea is not suitable for every industry. Hospitals, schools and shops need to be open on fixed days, so they would have to hire more people to cover the extra day. Critics also warn that squeezing five days of work into four could make some employees more tired, not less.\n\nIt seems likely that the four-day week will spread, but probably as one option among many rather than a rule for everyone.",
+    "questions": [
+      {"question": "What happened to productivity in many trials?", "options": ["It fell sharply", "It stayed the same or improved", "It could not be measured", "It improved only in hospitals"], "answer": 1},
+      {"question": "Why is the idea harder for hospitals and shops?", "options": ["Their staff earn too much", "They must be open on fixed days", "They don't have offices", "Their workers don't want it"], "answer": 1},
+      {"question": "What is the writer's conclusion?", "options": ["It will become the law everywhere", "It will disappear soon", "It will probably be one option among many", "It only works in small countries"], "answer": 2}
+    ]
+  }
+]

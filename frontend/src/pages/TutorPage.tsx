@@ -1,13 +1,15 @@
 // TutorPage.tsx — Chat with the AI tutor agent.
 // The tutor can look at your progress and act in the app (e.g. add words to your deck).
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 
 import { tutorApi, type TutorConversation } from "../api";
 import Markdown from "../components/Markdown";
 import SpeakOrType from "../components/SpeakOrType";
+import { speak } from "../components/SpeakButton";
+import { loadVoiceChat, saveVoiceChat } from "../voiceSetting";
 import { Button, ErrorText } from "../components/ui";
 
 const SUGGESTIONS = [
@@ -36,12 +38,26 @@ export default function TutorPage() {
 
   const updateCache = (c: TutorConversation) => queryClient.setQueryData(["tutor"], c);
 
+  // Voice chat: you speak, it sends, the tutor's reply is read aloud, then the mic opens again.
+  const [voice, setVoice] = useState(loadVoiceChat);
+  const [listenSignal, setListenSignal] = useState(0);
+  function toggleVoice() {
+    const next = !voice;
+    setVoice(next);
+    saveVoiceChat(next);
+  }
+
   const send = useMutation({
     mutationFn: tutorApi.send,
     onSuccess: (c) => {
       updateCache(c);
       // The tutor may have added words, so refresh anything that shows the deck.
       for (const key of ["stats", "words", "topics", "due"]) queryClient.invalidateQueries({ queryKey: [key] });
+      const last = c.messages[c.messages.length - 1];
+      if (voice && last?.role === "assistant") {
+        // Read the reply aloud, and when it finishes, start listening for the next question.
+        speak(last.content, () => setListenSignal((n) => n + 1));
+      }
     },
   });
   const newChat = useMutation({ mutationFn: tutorApi.newChat, onSuccess: updateCache });
@@ -73,7 +89,17 @@ export default function TutorPage() {
     <div className="mx-auto max-w-2xl space-y-4">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold">Your AI tutor</h1>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-2xl font-semibold">Your AI tutor</h1>
+            <button
+              type="button"
+              onClick={toggleVoice}
+              aria-pressed={voice}
+              className={`rounded-full border px-3 py-1 text-sm ${voice ? "border-brand-600 bg-brand-600 text-white" : "border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-900"}`}
+            >
+              🎙 Voice chat {voice ? "on" : "off"}
+            </button>
+          </div>
           <p className="text-slate-500">Ask anything about learning English. The tutor can check your progress and set up practice for you.</p>
         </div>
         {conv.messages.length > 0 && (
@@ -134,7 +160,18 @@ export default function TutorPage() {
       <ErrorText error={send.error ?? newChat.error} />
 
       {conv.messages_left > 0 ? (
-        <SpeakOrType disabled={send.isPending} placeholder="Ask your tutor…" onSubmit={(text) => send.mutate(text)} />
+        <>
+          <SpeakOrType
+            disabled={send.isPending}
+            placeholder="Ask your tutor…"
+            autoSubmitSpeech={voice}
+            startSignal={listenSignal}
+            onSubmit={(text) => send.mutate(text)}
+          />
+          {voice && (
+            <p className="text-xs text-slate-500">Voice chat is on: speak, and the tutor answers out loud. Use headphones so the tutor doesn't hear itself.</p>
+          )}
+        </>
       ) : (
         <p className="text-sm text-slate-500">This chat is full. Click “New chat” to keep going.</p>
       )}
