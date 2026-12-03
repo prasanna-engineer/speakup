@@ -22,12 +22,10 @@ from app.config import settings
 from app.database import get_db
 from app.deps import get_current_user
 from app.email import send_email
-from app.google_auth import GoogleAuthError, verify_google_credential
 from app.models import PasswordResetToken, User
 from app.rate_limit import LoginThrottle, RateLimiter
 from app.schemas import (
     ChangePasswordIn,
-    GoogleLoginIn,
     DeleteAccountIn,
     ForgotPasswordIn,
     LoginIn,
@@ -98,39 +96,6 @@ def login(body: LoginIn, request: Request, db: Session = Depends(get_db)):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Wrong email or password")
 
     login_throttle.reset(key)
-    return _token_for(user)
-
-
-@router.post("/google", response_model=TokenOut)
-def google_sign_in(body: GoogleLoginIn, request: Request, db: Session = Depends(get_db)):
-    """
-    Sign in (or sign up) with a Google account.
-    1. Check Google's token is genuine (google_auth.py).
-    2. Find the account by Google's id, or else by email, or else create a new one.
-    """
-    if not settings.google_client_id:
-        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Google sign-in isn't set up yet.")
-    if not signup_limiter.allow(_client_ip(request)):
-        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Too many attempts from this network. Try again later.")
-    try:
-        info = verify_google_credential(body.credential)
-    except GoogleAuthError as e:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, str(e)) from e
-
-    user = db.scalar(select(User).where(User.google_sub == info["sub"]))
-    if user is None and info["email_verified"]:
-        # Same email as an existing password account: link them. Google has checked the
-        # email belongs to this person, so this is safe.
-        user = db.scalar(select(User).where(User.email == info["email"]))
-        if user is not None:
-            user.google_sub = info["sub"]
-    if user is None:
-        if not info["email_verified"]:
-            raise HTTPException(status.HTTP_400_BAD_REQUEST, "Please verify your Google email first.")
-        user = User(email=info["email"], hashed_password=None, google_sub=info["sub"], display_name=info["name"][:100].strip() or "Learner")
-        db.add(user)
-    db.commit()
-    db.refresh(user)
     return _token_for(user)
 
 

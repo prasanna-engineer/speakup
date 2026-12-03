@@ -49,10 +49,6 @@ class ProfileUpdate(BaseModel):
     show_on_leaderboard: bool | None = None
 
 
-class GoogleLoginIn(BaseModel):
-    credential: str = Field(min_length=20, max_length=5000)  # Google's ID token from the sign-in button
-
-
 class ChangePasswordIn(BaseModel):
     current_password: str
     new_password: str = Field(min_length=8, max_length=72)

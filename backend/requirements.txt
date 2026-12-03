@@ -12,5 +12,3 @@ anthropic[bedrock]==2.16.0    # Official SDK for Claude (AI grammar checker), pl
 # Testing
 pytest==8.3.5
 httpx==0.28.1                 # Used by FastAPI's TestClient to call our API inside tests
-google-auth==2.63.2            # Checks 'Sign in with Google' tokens are really from Google
-requests==2.32.3                # Used by google-auth to fetch Google's public keys

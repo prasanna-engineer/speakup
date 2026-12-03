@@ -78,6 +78,13 @@ def _add_sample_data():
         db.commit()
 
 
+@pytest.fixture(autouse=True)
+def _default_ai_provider(monkeypatch):
+    """Tests use the Claude path unless they choose another. The real .env may say gemini."""
+    from app.config import settings
+    monkeypatch.setattr(settings, "ai_provider", "anthropic")
+
+
 @pytest.fixture
 def client():
     """A fresh database and test client for every test."""

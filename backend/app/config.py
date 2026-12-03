@@ -31,8 +31,6 @@ class Settings(BaseSettings):
     email_from: str = "SpeakUp <no-reply@speakup.local>"
     frontend_url: str = "http://localhost:5173"  # Used to build links in emails
 
-    # Sign in with Google. Leave empty to turn the Google button off.
-    google_client_id: str = ""
 
     # Tells pydantic to also read the .env file
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
